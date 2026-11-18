@@ -1,0 +1,21 @@
+{
+    "demo": true,
+    "updatedAt": "2026-11-10 09:30",
+    "summary": [
+        { "label": "已登錄裝置", "value": 3, "unit": "台", "icon": "▣" },
+        { "label": "已安裝軟體", "value": 128, "unit": "項", "icon": "▤" },
+        { "label": "符合 KEV 影響條件", "value": 2, "unit": "筆", "icon": "!" },
+        { "label": "最近一次比對", "value": "2026-11-10 09:30", "isDate": true, "icon": "◷" }
+    ],
+    "recentMatches": [
+        { "softwareName": "Example Document Suite", "softwareVersion": "4.2.1", "cveId": "CVE-2025-0001", "status": "match" },
+        { "softwareName": "Example Web Browser", "softwareVersion": "118.0", "cveId": "CVE-2025-0002", "status": "suspected" },
+        { "softwareName": "Example Media Tool", "softwareVersion": "3.8.0", "cveId": "CVE-2025-0003", "status": "not_match" },
+        { "softwareName": "Example Archive Utility", "softwareVersion": "2.1.4", "cveId": "CVE-2025-0004", "status": "unknown" }
+    ],
+    "recentDevices": [
+        { "deviceName": "辦公室筆電", "lastUpload": "2026-11-10 09:30", "status": "match" },
+        { "deviceName": "個人桌機", "lastUpload": "2026-11-08 16:20", "status": "suspected" },
+        { "deviceName": "測試平板", "lastUpload": "2026-11-02 11:05", "status": "unknown" }
+    ]
+}

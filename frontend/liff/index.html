@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f8f7">
+    <meta name="description" content="VSCAN 資安助手裝置與軟體漏洞比對總覽">
+    <title>VSCAN 資安助手</title>
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/header.css">
+    <link rel="stylesheet" href="./css/sidebar.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-brand">
+            <button class="icon-button menu-button" id="menu-toggle" type="button" aria-label="開啟導覽選單" aria-controls="sidebar" aria-expanded="false">
+                <span aria-hidden="true">☰</span>
+            </button>
+            <a class="brand" href="./" aria-label="VSCAN 資安助手首頁">
+                <span class="brand-mark" aria-hidden="true">V</span>
+                <span class="brand-name">VSCAN <span>資安助手</span></span>
+            </a>
+        </div>
+        <div class="header-actions">
+            <button class="icon-button notification-button" id="notification-button" type="button" aria-label="查看通知紀錄" title="通知紀錄">
+                <span class="bell-icon" aria-hidden="true"></span>
+                <span class="notification-dot" aria-hidden="true"></span>
+            </button>
+            <div class="profile" aria-label="LINE 使用者資料">
+                <span class="profile-fallback" id="profile-fallback" aria-hidden="true">使</span>
+                <img class="profile-image" id="profile-image" alt="" hidden>
+                <div class="profile-copy">
+                    <strong id="username">LINE 使用者</strong>
+                    <span id="status" role="status" aria-live="polite">正在連接 LINE...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="關閉導覽選單" tabindex="-1" hidden></button>
+        <aside class="sidebar" id="sidebar" aria-label="主要導覽">
+            <div class="sidebar-heading">工作區</div>
+            <nav class="sidebar-nav" id="sidebar-nav" aria-label="頁面導覽"></nav>
+            <div class="sidebar-footer">
+                <span class="sidebar-footer-mark" aria-hidden="true">V</span>
+                <span>VSCAN 資安助手</span>
+            </div>
+        </aside>
+
+        <main class="main-content" id="main-content" tabindex="-1">
+            <div class="content-wrap">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">裝置安全中心</p>
+                        <h1 id="page-title">安全總覽</h1>
+                    </div>
+                    <span class="demo-label">示範資料</span>
+                </div>
+                <p class="connection-error" id="connection-error" role="alert" hidden></p>
+                <div id="page-content" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

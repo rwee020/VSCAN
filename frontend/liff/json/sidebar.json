@@ -1,0 +1,8 @@
+[
+    { "id": "dashboard", "title": "安全總覽 Dashboard", "icon": "▦" },
+    { "id": "devices", "title": "我的裝置", "icon": "▣" },
+    { "id": "upload", "title": "上傳軟體清單", "icon": "↑" },
+    { "id": "results", "title": "漏洞比對結果", "icon": "⌕" },
+    { "id": "notifications", "title": "通知紀錄", "icon": "◉" },
+    { "id": "settings", "title": "設定", "icon": "⚙" }
+]

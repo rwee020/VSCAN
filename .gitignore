@@ -1,0 +1,77 @@
+# Python environment
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+secrets*.json
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.pyre/
+.python-version
+
+# Node.js dependencies and package-manager logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test and coverage outputs
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+lcov-report/
+
+# Logs and local runtime files
+logs/
+*.log
+*.sqlite3
+*.db
+*.pid
+*.pid.lock
+*.dump
+*.bak
+*.tmp
+*.swp
+*~
+
+# Browser automation artifacts
+chromedriver*
+
+# macOS / editor noise
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+Desktop.ini
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Uploaded and generated runtime files
+uploads/
+downloads/

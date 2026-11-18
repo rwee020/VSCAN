@@ -1,0 +1,122 @@
+.sidebar {
+    position: fixed;
+    z-index: 31;
+    top: 68px;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    width: min(286px, calc(100vw - 52px));
+    flex-direction: column;
+    padding: 23px 13px 15px;
+    border-right: 1px solid var(--color-line);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+    transform: translateX(-105%);
+    transition: transform 180ms ease;
+}
+
+.sidebar.is-open {
+    transform: translateX(0);
+}
+
+.sidebar-heading {
+    padding: 0 10px 12px;
+    color: var(--color-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sidebar-nav {
+    display: grid;
+    gap: 4px;
+}
+
+.nav-item {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #4c5a55;
+    text-align: left;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.nav-item:hover {
+    background: #f3f6f4;
+}
+
+.nav-item[aria-current="page"] {
+    border-color: #d7e9e1;
+    background: var(--color-green-soft);
+    color: #155e4b;
+    font-weight: 700;
+}
+
+.nav-icon {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    place-items: center;
+    color: #6b7973;
+    font-size: 15px;
+}
+
+.nav-item[aria-current="page"] .nav-icon {
+    color: var(--color-green);
+}
+
+.nav-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: auto;
+    padding: 15px 8px 2px;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: 11px;
+}
+
+.sidebar-footer-mark {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    z-index: 30;
+    inset: 68px 0 0;
+    border: 0;
+    background: rgb(22 37 31 / 38%);
+}
+
+@media (min-width: 1024px) {
+    .sidebar {
+        position: sticky;
+        top: 68px;
+        width: auto;
+        height: calc(100vh - 68px);
+        box-shadow: none;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        transition: none;
+    }
+}
