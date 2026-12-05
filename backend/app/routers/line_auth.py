@@ -84,7 +84,7 @@ def upsert_line_member(claims: dict[str, Any]) -> dict[str, Any]:
                         picture_url = COALESCE(EXCLUDED.picture_url, member.picture_url),
                         updated_at = CURRENT_TIMESTAMP,
                         last_login_at = CURRENT_TIMESTAMP
-                    RETURNING id, display_name, picture_url
+                    RETURNING mid, display_name, picture_url
                     """,
                     (claims["sub"], display_name, picture_url),
                 )

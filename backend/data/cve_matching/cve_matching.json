@@ -1,0 +1,1314 @@
+[
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2023-20593",
+      "state": "PUBLISHED",
+      "datePublished": "2023-07-24T19:38:43.385Z",
+      "dateUpdated": "2025-02-13T16:39:49.154Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "AMD"
+        },
+        "affected": [
+          {
+            "vendor": "AMD",
+            "product": "Ryzen™ 3000 Series Desktop Processors “Matisse” AM4",
+            "packageName": "AGESA",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "AMD",
+            "product": "AMD Ryzen™ 4000 Series Desktop Processors with Radeon™ Graphics “Renoir” AM4",
+            "packageName": "AGESA",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "AMD",
+            "product": "3rd Gen AMD Ryzen™ Threadripper™ Processors “Castle Peak” HEDT",
+            "packageName": "AGESA",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "AMD",
+            "product": "Ryzen™ Threadripper™ PRO Processors “Castle Peak” WS SP3",
+            "packageName": "AGESA",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "AMD",
+            "product": "Ryzen™ 5000 Series Mobile processors with Radeon™ Graphics “Lucienne”",
+            "packageName": "AGESA",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "AMD",
+            "product": "Ryzen™ 4000 Series Mobile processors with Radeon™ Graphics “Renoir”",
+            "packageName": "AGESA",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "AMD",
+            "product": "Ryzen™ 7020 Series processors “Mendocino” FT6",
+            "packageName": "AGESA",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "AMD",
+            "product": "2nd Gen AMD EPYC™ Processors",
+            "packageName": "µcode / AGESA™ firmware",
+            "platforms": [
+              "x86"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "various",
+                "status": "affected"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2023-46805",
+      "state": "PUBLISHED",
+      "datePublished": "2024-01-12T17:02:16.452Z",
+      "dateUpdated": "2026-10-01T20:26:59.488Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "hackerone"
+        },
+        "affected": [
+          {
+            "vendor": "Ivanti",
+            "product": "ICS",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "9.1R18",
+                "lessThanOrEqual": "9.1R18",
+                "status": "affected",
+                "versionType": "semver"
+              },
+              {
+                "version": "22.6R2",
+                "lessThanOrEqual": "22.6R2",
+                "status": "affected",
+                "versionType": "semver"
+              }
+            ]
+          },
+          {
+            "vendor": "Ivanti",
+            "product": "IPS",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "9.1R18",
+                "lessThanOrEqual": "9.1R18",
+                "status": "affected",
+                "versionType": "semver"
+              },
+              {
+                "version": "22.6R1",
+                "lessThanOrEqual": "22.6R1",
+                "status": "affected",
+                "versionType": "semver"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2023-4863",
+      "state": "PUBLISHED",
+      "datePublished": "2023-09-12T14:24:59.275Z",
+      "dateUpdated": "2025-10-21T23:05:38.429Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "Chrome"
+        },
+        "affected": [
+          {
+            "vendor": "Google",
+            "product": "Chrome",
+            "versions": [
+              {
+                "version": "116.0.5845.187",
+                "lessThan": "116.0.5845.187",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          },
+          {
+            "vendor": "Google",
+            "product": "libwebp",
+            "versions": [
+              {
+                "version": "1.3.2",
+                "lessThan": "1.3.2",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2024-0519",
+      "state": "PUBLISHED",
+      "datePublished": "2024-01-16T21:14:49.601Z",
+      "dateUpdated": "2025-10-21T23:05:28.347Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "Chrome"
+        },
+        "affected": [
+          {
+            "vendor": "Google",
+            "product": "Chrome",
+            "versions": [
+              {
+                "version": "120.0.6099.224",
+                "lessThan": "120.0.6099.224",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          },
+          "affected": [
+            {
+              "vendor": "google",
+              "product": "chrome",
+              "cpes": [
+                "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*"
+              ],
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "0",
+                  "lessThan": "120.0.6099.224",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2024-1086",
+      "state": "PUBLISHED",
+      "datePublished": "2024-01-31T12:14:34.073Z",
+      "dateUpdated": "2026-08-07T18:45:36.847Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "Google"
+        },
+        "affected": [
+          {
+            "vendor": "Linux",
+            "product": "Kernel",
+            "packageName": "kernel",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "3.15",
+                "lessThan": "6.8",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          },
+          "affected": [
+            {
+              "vendor": "linux",
+              "product": "linux_kernel",
+              "cpes": [
+                "cpe:2.3:o:linux:linux_kernel:3.15:*:*:*:*:*:*:*"
+              ],
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "3.15",
+                  "lessThan": "6.8",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2024-21413",
+      "state": "PUBLISHED",
+      "datePublished": "2024-02-13T18:02:24.799Z",
+      "dateUpdated": "2026-08-10T17:52:40.126Z"
+    },
+    "containers": {
+      "cna": {
+        "cpeApplicability": [
+          {
+            "nodes": [
+              {
+                "operator": "OR",
+                "negate": false,
+                "cpeMatch": [
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:a:microsoft:office:*:*:*:*:*:*:*:*",
+                    "versionStartIncluding": "19.0.0",
+                    "versionEndExcluding": "https://aka.ms/OfficeSecurityReleases"
+                  },
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:a:microsoft:365_apps:*:*:*:*:enterprise:*:*:*",
+                    "versionStartIncluding": "16.0.1",
+                    "versionEndExcluding": "https://aka.ms/OfficeSecurityReleases"
+                  },
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:a:microsoft:office_long_term_servicing_channel:*:*:*:*:*:*:*:*",
+                    "versionStartIncluding": "16.0.1",
+                    "versionEndExcluding": "https://aka.ms/OfficeSecurityReleases"
+                  },
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:a:microsoft:office:*:*:*:*:*:*:x86:*",
+                    "versionStartIncluding": "16.0.0",
+                    "versionEndExcluding": "16.0.5435.1001"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "providerMetadata": {
+          "shortName": "microsoft"
+        },
+        "affected": [
+          {
+            "vendor": "Microsoft",
+            "product": "Microsoft 365 Apps for Enterprise",
+            "platforms": [
+              "32-bit Systems",
+              "x64-based Systems"
+            ],
+            "versions": [
+              {
+                "version": "16.0.1",
+                "lessThan": "https://aka.ms/OfficeSecurityReleases",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          },
+          {
+            "vendor": "Microsoft",
+            "product": "Microsoft Office 2016",
+            "platforms": [
+              "32-bit Systems",
+              "x64-based Systems"
+            ],
+            "versions": [
+              {
+                "version": "16.0.0",
+                "lessThan": "16.0.5435.1001",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          },
+          {
+            "vendor": "Microsoft",
+            "product": "Microsoft Office 2019",
+            "platforms": [
+              "32-bit Systems",
+              "x64-based Systems"
+            ],
+            "versions": [
+              {
+                "version": "19.0.0",
+                "lessThan": "https://aka.ms/OfficeSecurityReleases",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          },
+          {
+            "vendor": "Microsoft",
+            "product": "Microsoft Office LTSC 2021",
+            "platforms": [
+              "32-bit Systems",
+              "x64-based Systems"
+            ],
+            "versions": [
+              {
+                "version": "16.0.1",
+                "lessThan": "https://aka.ms/OfficeSecurityReleases",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          }
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2024-3094",
+      "state": "PUBLISHED",
+      "datePublished": "2024-03-29T16:51:12.588Z",
+      "dateUpdated": "2026-11-23T13:58:28.793Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "redhat"
+        },
+        "affected": [
+          {
+            "packageName": "xz",
+            "collectionURL": "https://github.com/tukaani-project/xz",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "5.6.0",
+                "status": "affected"
+              },
+              {
+                "version": "5.6.1",
+                "status": "affected"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 10",
+            "packageName": "xz",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:enterprise_linux:10"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 6",
+            "packageName": "xz",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:rhel_els:6"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 7",
+            "packageName": "xz",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:rhel_els:7"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 8",
+            "packageName": "xz",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:enterprise_linux:8"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 9",
+            "packageName": "xz",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:enterprise_linux:9"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat JBoss Enterprise Application Platform 8",
+            "packageName": "xz",
+            "collectionURL": "https://access.redhat.com/jbossnetwork/restricted/listSoftware.html",
+            "cpes": [
+              "cpe:/a:redhat:jboss_enterprise_application_platform:8"
+            ],
+            "defaultStatus": "unaffected"
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          }
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2024-3400",
+      "state": "PUBLISHED",
+      "datePublished": "2024-04-12T07:20:00.707Z",
+      "dateUpdated": "2025-10-21T23:05:21.315Z"
+    },
+    "containers": {
+      "cna": {
+        "configurations": [
+          {
+            "lang": "en",
+            "supportingMedia": [
+              {
+                "base64": false,
+                "type": "text/html",
+                "value": "This issue is applicable only to PAN-OS 10.2, PAN-OS 11.0, and PAN-OS 11.1 firewalls configured with GlobalProtect gateway or GlobalProtect portal (or both). Device telemetry does not need to be enabled for PAN-OS firewalls to be exposed to attacks related to this vulnerability.<br><br>You can verify whether you have a GlobalProtect gateway or GlobalProtect portal configured by checking for entries in your firewall web interface (Network &gt; GlobalProtect &gt; Gateways or Network &gt; GlobalProtect &gt; Portals)."
+              }
+            ],
+            "value": "This issue is applicable only to PAN-OS 10.2, PAN-OS 11.0, and PAN-OS 11.1 firewalls configured with GlobalProtect gateway or GlobalProtect portal (or both). Device telemetry does not need to be enabled for PAN-OS firewalls to be exposed to attacks related to this vulnerability.\n\nYou can verify whether you have a GlobalProtect gateway or GlobalProtect portal configured by checking for entries in your firewall web interface (Network > GlobalProtect > Gateways or Network > GlobalProtect > Portals)."
+          }
+        ],
+        "providerMetadata": {
+          "shortName": "palo_alto"
+        },
+        "affected": [
+          {
+            "vendor": "Palo Alto Networks",
+            "product": "PAN-OS",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "9.0.0",
+                "status": "unaffected"
+              },
+              {
+                "version": "9.1.0",
+                "status": "unaffected"
+              },
+              {
+                "version": "10.0.0",
+                "status": "unaffected"
+              },
+              {
+                "version": "10.1.0",
+                "status": "unaffected"
+              },
+              {
+                "version": "10.2.0",
+                "lessThan": "10.2.9-h1",
+                "status": "affected",
+                "versionType": "custom",
+                "changes": [
+                  {
+                    "at": "10.2.9-h1",
+                    "status": "unaffected"
+                  }
+                ]
+              },
+              {
+                "version": "11.0.0",
+                "lessThan": "11.0.4-h1",
+                "status": "affected",
+                "versionType": "custom",
+                "changes": [
+                  {
+                    "at": "11.0.4-h1",
+                    "status": "unaffected"
+                  }
+                ]
+              },
+              {
+                "version": "11.1.0",
+                "lessThan": "11.1.2-h3",
+                "status": "affected",
+                "versionType": "custom",
+                "changes": [
+                  {
+                    "at": "11.1.2-h3",
+                    "status": "unaffected"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "vendor": "Palo Alto Networks",
+            "product": "Cloud NGFW",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "All",
+                "status": "unaffected"
+              }
+            ]
+          },
+          {
+            "vendor": "Palo Alto Networks",
+            "product": "Prisma Access",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "All",
+                "status": "unaffected"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          },
+          "affected": [
+            {
+              "vendor": "paloaltonetworks",
+              "product": "pan-os",
+              "cpes": [
+                "cpe:2.3:o:paloaltonetworks:pan-os:10.2.0:*:*:*:*:*:*:*"
+              ],
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "10.2.0",
+                  "lessThan": "10.2.9-h1",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "paloaltonetworks",
+              "product": "pan-os",
+              "cpes": [
+                "cpe:2.3:o:paloaltonetworks:pan-os:11.0.0:*:*:*:*:*:*:*"
+              ],
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "11.0.0",
+                  "lessThan": "11.0.4-h1",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "paloaltonetworks",
+              "product": "pan-os",
+              "cpes": [
+                "cpe:2.3:o:paloaltonetworks:pan-os:11.1.0:-:*:*:*:*:*:*"
+              ],
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "11.1.0",
+                  "lessThan": "11.1.2-h3",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2024-6387",
+      "state": "PUBLISHED",
+      "datePublished": "2024-07-01T12:37:25.431Z",
+      "dateUpdated": "2026-11-23T14:06:22.159Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "redhat"
+        },
+        "affected": [
+          {
+            "packageName": "OpenSSH",
+            "collectionURL": "https://www.openssh.com/",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "8.5p1",
+                "lessThanOrEqual": "9.7p1",
+                "status": "affected",
+                "versionType": "custom"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 9",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:enterprise_linux:9::appstream",
+              "cpe:/o:redhat:enterprise_linux:9::baseos"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "0:8.7p1-38.el9_4.1",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 9",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:enterprise_linux:9::appstream",
+              "cpe:/o:redhat:enterprise_linux:9::baseos"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "0:8.7p1-38.el9_4.1",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 9.0 Update Services for SAP Solutions",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:rhel_e4s:9.0::appstream",
+              "cpe:/o:redhat:rhel_e4s:9.0::baseos"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "0:8.7p1-12.el9_0.1",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 9.2 Extended Update Support",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:rhel_eus:9.2::appstream",
+              "cpe:/o:redhat:rhel_eus:9.2::baseos"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "0:8.7p1-30.el9_2.4",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat OpenShift Container Platform 4.13",
+            "packageName": "openshift/ose-rhel-coreos-9",
+            "collectionURL": "https://catalog.redhat.com/software/containers/",
+            "cpes": [
+              "cpe:/a:redhat:openshift:4.13::el8",
+              "cpe:/a:redhat:openshift:4.13::el9"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "413.92.202407091321-0",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat OpenShift Container Platform 4.14",
+            "packageName": "openshift/ose-rhel-coreos-9",
+            "collectionURL": "https://catalog.redhat.com/software/containers/",
+            "cpes": [
+              "cpe:/a:redhat:openshift:4.14::el8",
+              "cpe:/a:redhat:openshift:4.14::el9"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "414.92.202407091253-0",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat OpenShift Container Platform 4.15",
+            "packageName": "openshift/ose-rhel-coreos-9",
+            "collectionURL": "https://catalog.redhat.com/software/containers/",
+            "cpes": [
+              "cpe:/a:redhat:openshift:4.15::el8",
+              "cpe:/a:redhat:openshift:4.15::el9"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "415.92.202407091355-0",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat OpenShift Container Platform 4.16",
+            "packageName": "openshift/ose-rhel-coreos-9",
+            "collectionURL": "https://catalog.redhat.com/software/containers/",
+            "cpes": [
+              "cpe:/a:redhat:openshift:4.16::el9"
+            ],
+            "defaultStatus": "affected",
+            "versions": [
+              {
+                "version": "416.94.202407081958-0",
+                "lessThan": "*",
+                "status": "unaffected",
+                "versionType": "rpm"
+              }
+            ]
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Ceph Storage 5",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:ceph_storage:5"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Ceph Storage 6",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:ceph_storage:6"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Ceph Storage 7",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:ceph_storage:7"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 10",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:enterprise_linux:10"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 6",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:rhel_els:6"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 7",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:rhel_els:7"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat Enterprise Linux 8",
+            "packageName": "openssh",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/o:redhat:enterprise_linux:8"
+            ],
+            "defaultStatus": "unaffected"
+          },
+          {
+            "vendor": "Red Hat",
+            "product": "Red Hat OpenShift Container Platform 4",
+            "packageName": "openshift/ose-rhel-coreos-8",
+            "collectionURL": "https://access.redhat.com/downloads/content/package-browser/",
+            "cpes": [
+              "cpe:/a:redhat:openshift:4"
+            ],
+            "defaultStatus": "affected"
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          }
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        },
+        {
+          "providerMetadata": {
+            "shortName": "siemens-SADP"
+          },
+          "affected": [
+            {
+              "vendor": "Siemens",
+              "product": "Industrial Edge Management OS (IEM-OS)",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "0",
+                  "lessThan": "*",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SIMATIC S7-1500 CPU 1518-4 PN/DP MFP",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "V3.1.5",
+                  "lessThan": "*",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SIMATIC S7-1500 CPU 1518-4 PN/DP MFP",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "V3.1.5",
+                  "lessThan": "*",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SIMATIC S7-1500 CPU 1518F-4 PN/DP MFP",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "V3.1.5",
+                  "lessThan": "*",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SIMATIC S7-1500 CPU 1518F-4 PN/DP MFP",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "V3.1.5",
+                  "lessThan": "*",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SINAMICS IIoT module",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "0",
+                  "lessThan": "V1.0 HF1",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SINEMA Remote Connect Server",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "0",
+                  "lessThan": "V3.2 SP2",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SINUMERIK ONE",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "0",
+                  "lessThan": "V6.24",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            },
+            {
+              "vendor": "Siemens",
+              "product": "SIPLUS S7-1500 CPU 1518-4 PN/DP MFP",
+              "defaultStatus": "unknown",
+              "versions": [
+                {
+                  "version": "V3.1.5",
+                  "lessThan": "*",
+                  "status": "affected",
+                  "versionType": "custom"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "cveMetadata": {
+      "cveId": "CVE-2024-7592",
+      "state": "PUBLISHED",
+      "datePublished": "2024-08-19T19:06:45.311Z",
+      "dateUpdated": "2025-11-03T22:32:52.863Z"
+    },
+    "containers": {
+      "cna": {
+        "providerMetadata": {
+          "shortName": "PSF"
+        },
+        "affected": [
+          {
+            "vendor": "Python Software Foundation",
+            "product": "CPython",
+            "defaultStatus": "unaffected",
+            "versions": [
+              {
+                "version": "0",
+                "lessThan": "3.8.20",
+                "status": "affected",
+                "versionType": "python"
+              },
+              {
+                "version": "3.9.0",
+                "lessThan": "3.9.20",
+                "status": "affected",
+                "versionType": "python"
+              },
+              {
+                "version": "3.10.0",
+                "lessThan": "3.10.15",
+                "status": "affected",
+                "versionType": "python"
+              },
+              {
+                "version": "3.11.0",
+                "lessThan": "3.11.10",
+                "status": "affected",
+                "versionType": "python"
+              },
+              {
+                "version": "3.12.0",
+                "lessThan": "3.12.6",
+                "status": "affected",
+                "versionType": "python"
+              },
+              {
+                "version": "3.13.0a1",
+                "lessThan": "3.13.0rc2",
+                "status": "affected",
+                "versionType": "python"
+              }
+            ]
+          }
+        ]
+      },
+      "adp": [
+        {
+          "providerMetadata": {
+            "shortName": "CISA-ADP"
+          },
+          "affected": [
+            {
+              "vendor": "python",
+              "product": "cpython",
+              "cpes": [
+                "cpe:2.3:a:python:cpython:*:*:*:*:*:*:*:*"
+              ],
+              "defaultStatus": "unaffected",
+              "versions": [
+                {
+                  "version": "0",
+                  "lessThan": "3.8.20",
+                  "status": "affected",
+                  "versionType": "python"
+                },
+                {
+                  "version": "3.9.0",
+                  "lessThan": "3.9.20",
+                  "status": "affected",
+                  "versionType": "python"
+                },
+                {
+                  "version": "3.10.0",
+                  "lessThan": "3.10.15",
+                  "status": "affected",
+                  "versionType": "python"
+                },
+                {
+                  "version": "3.11.0",
+                  "lessThan": "3.11.10",
+                  "status": "affected",
+                  "versionType": "python"
+                },
+                {
+                  "version": "3.12.0",
+                  "lessThan": "3.12.6",
+                  "status": "affected",
+                  "versionType": "python"
+                },
+                {
+                  "version": "3.13.0a1",
+                  "lessThan": "3.13.0rc2",
+                  "status": "affected",
+                  "versionType": "python"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "providerMetadata": {
+            "shortName": "CVE"
+          }
+        }
+      ]
+    }
+  }
+]

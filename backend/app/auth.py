@@ -72,9 +72,9 @@ async def get_current_user(
             with connection.cursor() as cursor:
                 cursor.execute(
                     """
-                    SELECT id, display_name, picture_url
+                    SELECT mid, display_name, picture_url
                     FROM member
-                    WHERE id = %s
+                    WHERE mid = %s
                     """,
                     (member_id,),
                 )

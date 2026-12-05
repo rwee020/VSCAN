@@ -35,8 +35,8 @@ def test_database(monkeypatch):
         connection.execute(
             sql.SQL(
                 """
-                CREATE TABLE {}.users (
-                    id SERIAL PRIMARY KEY,
+                CREATE TABLE {}.member (
+                    mid SERIAL PRIMARY KEY,
                     line_user_id VARCHAR NOT NULL UNIQUE,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     display_name TEXT,
@@ -101,9 +101,9 @@ def test_line_login_upserts_existing_user_and_issues_app_jwt(
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                INSERT INTO users (line_user_id, display_name)
+                INSERT INTO member (line_user_id, display_name)
                 VALUES (%s, %s)
-                RETURNING id
+                RETURNING mid
                 """,
                 ("U-existing", "Old Name"),
             )
@@ -165,9 +165,9 @@ def test_line_login_upserts_existing_user_and_issues_app_jwt(
 
     with connect() as connection:
         with connection.cursor() as cursor:
-            cursor.execute("SELECT count(*) FROM users WHERE line_user_id = %s", ("U-existing",))
+            cursor.execute("SELECT count(*) FROM member WHERE line_user_id = %s", ("U-existing",))
             assert cursor.fetchone()[0] == 1
-            cursor.execute("SELECT count(*) FROM users WHERE line_user_id = %s", ("U-new",))
+            cursor.execute("SELECT count(*) FROM member WHERE line_user_id = %s", ("U-new",))
             assert cursor.fetchone()[0] == 1
 
 

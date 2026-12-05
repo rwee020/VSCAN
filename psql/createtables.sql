@@ -4,7 +4,7 @@
 -- intentionally unchanged and remain dedicated to the LINE Bot upload flow.
 
 CREATE TABLE member (
-    id SERIAL PRIMARY KEY,
+    mid SERIAL PRIMARY KEY,
     line_user_id VARCHAR NOT NULL CONSTRAINT member_line_user_id_key UNIQUE,
     created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     display_name TEXT,
@@ -15,3 +15,5 @@ CREATE TABLE member (
 
 SELECT *
 FROM public.member;
+
+ALTER TABLE public.member RENAME COLUMN id TO mid;

@@ -75,3 +75,4 @@ dist/
 # Uploaded and generated runtime files
 uploads/
 downloads/
+/data/

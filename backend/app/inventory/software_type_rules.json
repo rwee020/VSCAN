@@ -1,0 +1,42 @@
+{
+  "rules": [
+    {
+      "name": "steam_app_registry_key",
+      "software_type": "game",
+      "field": "registry_key",
+      "operator": "starts_with",
+      "value": "Steam App"
+    },
+    {
+      "name": "missing_normalized_publisher",
+      "software_type": "system_component",
+      "field": "normalized_publisher",
+      "operator": "is_empty"
+    },
+    {
+      "name": "sdb_registry_key",
+      "software_type": "system_component",
+      "field": "registry_key",
+      "operator": "ends_with",
+      "value": ".sdb"
+    },
+    {
+      "name": "driver_in_search_name",
+      "software_type": "driver",
+      "field": "search_name",
+      "operator": "contains",
+      "value": "driver"
+    },
+    {
+      "name": "chinese_driver_in_search_name",
+      "software_type": "driver",
+      "field": "search_name",
+      "operator": "contains",
+      "value": "驅動程式"
+    }
+  ],
+  "default": {
+    "software_type": "application",
+    "name": "default_application"
+  }
+}
