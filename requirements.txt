@@ -7,3 +7,4 @@ httpx>=0.27,<1
 PyJWT>=2.8,<3
 pytest>=8,<10
 selenium
+requests
