@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from .routers import line_auth, liff, line
+from .routers import devices, line_auth, liff, line, subclass
 from .routers.liff import LIFF_DIR
 
 
@@ -21,6 +21,8 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(line.router)
 app.include_router(liff.router)
 app.include_router(line_auth.router)
+app.include_router(subclass.router)
+app.include_router(devices.router)
 
 app.mount("/liff/css", StaticFiles(directory=LIFF_DIR / "css"), name="liff-css")
 app.mount("/liff/js", StaticFiles(directory=LIFF_DIR / "js"), name="liff-js")

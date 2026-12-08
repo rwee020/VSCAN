@@ -22,6 +22,17 @@ def _line_http_client() -> httpx.AsyncClient:
     return httpx.AsyncClient(timeout=10.0)
 
 
+def _ensure_member_class(cursor: Any, member_oid: int) -> int:
+    cursor.execute("SELECT public.ensureMemberClass(%s);", (member_oid,))
+    row = cursor.fetchone()
+    if row is None or not isinstance(row[0], int) or row[0] <= 0:
+        raise HTTPException(
+            status_code=503,
+            detail="Member personal class initialization failed",
+        )
+    return row[0]
+
+
 async def verify_line_id_token(id_token: str) -> dict[str, Any]:
     channel_id = os.getenv("LINE_LOGIN_CHANNEL_ID")
     if not channel_id:
@@ -69,30 +80,101 @@ def upsert_line_member(claims: dict[str, Any]) -> dict[str, Any]:
         with connect_db() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
+                    "SELECT pg_advisory_xact_lock(hashtext(%s)::bigint)",
+                    (claims["sub"],),
+                )
+                cursor.execute(
+                    """
+                    SELECT m.oid, o.name, m.picture_url
+                    FROM member AS m
+                    JOIN object AS o ON o.oid = m.oid
+                    WHERE m.line_user_id = %s
+                    """,
+                    (claims["sub"],),
+                )
+                row = cursor.fetchone()
+
+                if row is not None:
+                    member_oid = row[0]
+                    cursor.execute(
+                        """
+                        UPDATE object
+                        SET name = COALESCE(%s, name),
+                            updated_at = CURRENT_TIMESTAMP
+                        WHERE oid = %s
+                        """,
+                        (display_name, member_oid),
+                    )
+                    cursor.execute(
+                        """
+                        UPDATE member
+                        SET display_name = COALESCE(%s, display_name),
+                            picture_url = COALESCE(%s, picture_url),
+                            updated_at = CURRENT_TIMESTAMP,
+                            last_login_at = CURRENT_TIMESTAMP
+                        WHERE oid = %s
+                        """,
+                        (display_name, picture_url, member_oid),
+                    )
+                    cursor.execute(
+                        """
+                        SELECT o.name, m.picture_url
+                        FROM member AS m
+                        JOIN object AS o ON o.oid = m.oid
+                        WHERE m.oid = %s
+                        """,
+                        (member_oid,),
+                    )
+                    row = cursor.fetchone()
+                    personal_cid = _ensure_member_class(cursor, member_oid)
+                    return {
+                        "id": member_oid,
+                        "display_name": row[0],
+                        "picture_url": row[1],
+                        "personal_cid": personal_cid,
+                    }
+
+                cursor.execute(
+                    """
+                    INSERT INTO object (
+                        name,
+                        object_type,
+                        created_at,
+                        updated_at
+                    )
+                    VALUES (%s, 'member', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                    RETURNING oid
+                    """,
+                    (display_name,),
+                )
+                member_oid = cursor.fetchone()[0]
+                cursor.execute(
                     """
                     INSERT INTO member (
+                        oid,
                         line_user_id,
                         display_name,
                         picture_url,
+                        created_at,
                         updated_at,
                         last_login_at
                     )
-                    VALUES (%s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-                    ON CONFLICT (line_user_id)
-                    DO UPDATE SET
-                        display_name = COALESCE(EXCLUDED.display_name, member.display_name),
-                        picture_url = COALESCE(EXCLUDED.picture_url, member.picture_url),
-                        updated_at = CURRENT_TIMESTAMP,
-                        last_login_at = CURRENT_TIMESTAMP
-                    RETURNING mid, display_name, picture_url
+                    VALUES (%s, %s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                    RETURNING oid, display_name, picture_url
                     """,
-                    (claims["sub"], display_name, picture_url),
+                    (member_oid, claims["sub"], display_name, picture_url),
                 )
                 row = cursor.fetchone()
+                personal_cid = _ensure_member_class(cursor, member_oid)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Member database operation failed") from error
 
-    return {"id": row[0], "display_name": row[1], "picture_url": row[2]}
+    return {
+        "id": row[0],
+        "display_name": row[1],
+        "picture_url": row[2],
+        "personal_cid": personal_cid,
+    }
 
 
 @router.post("/api/auth/line")

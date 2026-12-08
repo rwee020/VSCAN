@@ -1,4 +1,4 @@
-import { initializeLiff } from "./liff.js";
+import { apiFetch, initializeLiff, recoverInvalidAppToken } from "./liff.js";
 import { initializeSidebar } from "./sidebar.js";
 import { renderDashboard } from "./dashboard.js";
 
@@ -8,7 +8,8 @@ const notificationButton = document.getElementById("notification-button");
 
 // 依導覽項目顯示對應頁面；尚未完成的功能先呈現提示訊息。
 function renderPage(item) {
-    pageTitle.textContent = item.title;
+    // Dashboard 使用既有頁面，其餘動態分類目前只顯示開發中提示。
+    pageTitle.textContent = item.id === "dashboard" ? "安全總覽" : item.title;
     if (item.id === "dashboard") {
         renderDashboard(pageContent);
         return;
@@ -17,16 +18,31 @@ function renderPage(item) {
     const page = document.createElement("section");
     page.className = "placeholder-page";
     const message = document.createElement("p");
-    message.textContent = "功能開發中。此頁面目前尚未提供實際資料或操作。";
+    if (item.pageType && item.deviceName) {
+        message.textContent = `目前 ${item.deviceName} 的 ${item.leafName || item.pageType} 頁面尚未實作。`;
+    } else {
+        message.textContent = "功能開發中。此頁面目前尚未提供實際資料或操作。";
+    }
     page.append(message);
     pageContent.replaceChildren(page);
 }
 
 // 啟動 LIFF，並載入導覽選單與初始頁面。
 async function startApp() {
-    initializeLiff();
+    // 先完成登入並由 /api/auth/me 取得 personal_cid，再載入私人分類。
+    const session = await initializeLiff();
+    if (!session) {
+        return;
+    }
+
     try {
-        await initializeSidebar(renderPage);
+        // 將登入取得的 CID 與 JWT API 請求函式交給動態側欄。
+        await initializeSidebar({
+            personalCid: session.personalCid,
+            apiFetch,
+            recoverInvalidAppToken,
+            onNavigate: renderPage,
+        });
     } catch (error) {
         pageContent.textContent = error.message;
         console.error("Sidebar initialization failed:", error);

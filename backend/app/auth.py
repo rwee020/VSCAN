@@ -23,11 +23,11 @@ def get_jwt_secret() -> str:
     return secret
 
 
-def create_app_token(member_id: int) -> str:
+def create_app_token(member_oid: int) -> str:
     issued_at = datetime.now(timezone.utc)
     return jwt.encode(
         {
-            "sub": str(member_id),
+            "sub": str(member_oid),
             "iss": JWT_ISSUER,
             "iat": issued_at,
             "exp": issued_at + JWT_LIFETIME,
@@ -55,8 +55,8 @@ async def get_current_user(
             issuer=JWT_ISSUER,
             options={"require": ["sub", "iss", "iat", "exp"]},
         )
-        member_id = int(claims["sub"])
-        if member_id < 1:
+        member_oid = int(claims["sub"])
+        if member_oid < 1:
             raise ValueError("Invalid subject")
     except HTTPException:
         raise
@@ -72,11 +72,30 @@ async def get_current_user(
             with connection.cursor() as cursor:
                 cursor.execute(
                     """
-                    SELECT mid, display_name, picture_url
-                    FROM member
-                    WHERE mid = %s
+                    SELECT
+                        m.oid,
+                        o.name,
+                        m.picture_url,
+                        ARRAY(
+                            SELECT DISTINCT personal.cid
+                            FROM public.co AS ownership
+                            JOIN public.class AS personal
+                                ON personal.cid = ownership.cid
+                            JOIN public.inheritance AS parent_edge
+                                ON parent_edge.ccid = personal.cid
+                            JOIN public.class AS member_root
+                                ON member_root.cid = parent_edge.pcid
+                            JOIN public.vd_subclass AS root_view
+                                ON root_view.cid = member_root.cid
+                            WHERE ownership.oid = m.oid
+                                AND root_view.pcid = 0
+                                AND root_view.child_name = %s
+                        ) AS personal_cids
+                    FROM member AS m
+                    JOIN object AS o ON o.oid = m.oid
+                    WHERE m.oid = %s
                     """,
-                    (member_id,),
+                    ("Member", member_oid),
                 )
                 row = cursor.fetchone()
     except psycopg.Error as error:
@@ -88,4 +107,17 @@ async def get_current_user(
             detail="Member no longer exists",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return {"id": row[0], "display_name": row[1], "picture_url": row[2]}
+
+    personal_cids = row[3]
+    if not personal_cids or len(personal_cids) != 1:
+        raise HTTPException(
+            status_code=503,
+            detail="Member personal class is missing or ambiguous",
+        )
+
+    return {
+        "id": row[0],
+        "display_name": row[1],
+        "picture_url": row[2],
+        "personal_cid": personal_cids[0],
+    }
