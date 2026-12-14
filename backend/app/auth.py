@@ -7,7 +7,7 @@ import psycopg
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from .upload_repo import connect_db
+from .database import connect_db
 
 
 JWT_ISSUER = "vscan"

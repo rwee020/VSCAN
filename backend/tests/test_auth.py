@@ -13,6 +13,7 @@ from psycopg import sql
 
 from backend.app import auth
 from backend.app.routers import line_auth as auth_router
+from backend.app.services import member_service
 
 
 @pytest.fixture
@@ -141,7 +142,7 @@ def test_database(monkeypatch):
         return psycopg.connect(test_connection_string)
 
     monkeypatch.setattr(auth, "connect_db", connect_test_database)
-    monkeypatch.setattr(auth_router, "connect_db", connect_test_database)
+    monkeypatch.setattr(member_service, "connect_db", connect_test_database)
     try:
         yield connect_test_database
     finally:
@@ -214,7 +215,7 @@ def test_line_login_upserts_existing_user_and_issues_app_jwt(
         ensure_calls.append(member_oid)
         return personal_cid
 
-    monkeypatch.setattr(auth_router, "_ensure_member_class", ensure_member_class)
+    monkeypatch.setattr(member_service, "_ensure_member_class", ensure_member_class)
     connect = test_database
 
     with connect() as connection:
@@ -359,7 +360,7 @@ def test_ensure_member_class_uses_public_function_and_member_oid():
             self.params = params
 
     cursor = Cursor()
-    personal_cid = auth_router._ensure_member_class(cursor, 23)
+    personal_cid = member_service._ensure_member_class(cursor, 23)
 
     assert cursor.query == "SELECT public.ensureMemberClass(%s);"
     assert cursor.params == (23,)
@@ -367,22 +368,26 @@ def test_ensure_member_class_uses_public_function_and_member_oid():
 
 
 @pytest.mark.parametrize("existing_member", [False, True])
+@pytest.mark.parametrize("update_last_login", [False, True])
 def test_upsert_ensures_class_for_new_and_existing_member(
-    monkeypatch, existing_member
+    monkeypatch, existing_member, update_last_login
 ):
     cursor = MagicMock()
     cursor.fetchone.side_effect = (
         [(23, "Old Name", None), ("Updated Name", None), (123,)]
         if existing_member
-        else [(23,), (23, "New Member", None), (123,)]
+        else [None, (23,), (23, "New Member", None), (123,)]
     )
     connection = MagicMock()
     connection.__enter__.return_value = connection
     connection.cursor.return_value.__enter__.return_value = cursor
-    monkeypatch.setattr(auth_router, "connect_db", lambda: connection)
+    monkeypatch.setattr(member_service, "connect_db", lambda: connection)
 
-    member = auth_router.upsert_line_member(
-        {"sub": "U-test", "name": "Updated Name" if existing_member else "New Member"}
+    member = member_service.upsert_member(
+        line_user_id="U-test",
+        display_name="Updated Name" if existing_member else "New Member",
+        picture_url=None,
+        update_last_login=update_last_login,
     )
 
     assert member["id"] == 23
@@ -393,6 +398,13 @@ def test_upsert_ensures_class_for_new_and_existing_member(
         if call.args[0] == "SELECT public.ensureMemberClass(%s);"
     )
     assert ensure_call.args[1] == (23,)
+    member_write = next(
+        call
+        for call in cursor.execute.call_args_list
+        if ("UPDATE member" if existing_member else "INSERT INTO member")
+        in call.args[0]
+    )
+    assert member_write.args[1][2 if existing_member else -1] is update_last_login
 
 
 def test_member_class_failure_prevents_jwt_issuance(monkeypatch, test_app):
@@ -413,7 +425,7 @@ def test_member_class_failure_prevents_jwt_issuance(monkeypatch, test_app):
     connection.__enter__.return_value = connection
     connection.cursor.return_value.__enter__.return_value = cursor
     monkeypatch.setattr(auth_router, "verify_line_id_token", verify_line_id_token)
-    monkeypatch.setattr(auth_router, "connect_db", lambda: connection)
+    monkeypatch.setattr(member_service, "connect_db", lambda: connection)
 
     response = request(
         test_app,
@@ -426,6 +438,28 @@ def test_member_class_failure_prevents_jwt_issuance(monkeypatch, test_app):
     assert response.json() == {"detail": "Member database operation failed"}
     assert "access_token" not in response.json()
     assert connection.__exit__.call_args.args[0] is psycopg.OperationalError
+
+
+def test_upsert_member_rejects_missing_display_name_without_creating_member(monkeypatch):
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+    cursor = connection.cursor.return_value.__enter__.return_value
+    cursor.fetchone.return_value = None
+    monkeypatch.setattr(member_service, "connect_db", lambda: connection)
+
+    with pytest.raises(member_service.MemberDisplayNameRequiredError):
+        member_service.upsert_member(
+            line_user_id="U-no-name",
+            display_name=None,
+            picture_url=None,
+            update_last_login=True,
+        )
+
+    assert not any(
+        call.args[0].lstrip().startswith("INSERT INTO object")
+        for call in cursor.execute.call_args_list
+    )
+    assert connection.__exit__.call_args.args[0] is member_service.MemberDisplayNameRequiredError
 
 
 def test_invalid_line_id_token_returns_401(monkeypatch, test_app):

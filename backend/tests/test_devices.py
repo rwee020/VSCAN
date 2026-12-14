@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from backend.app import auth
 from backend.app.routers import devices
+from backend.app.services import device_service
 
 
 class FakeDatabase:
@@ -219,7 +220,7 @@ def api(monkeypatch):
     database = FakeDatabase()
     app = FastAPI()
     app.include_router(devices.router)
-    monkeypatch.setattr(devices, "connect_db", database.connect)
+    monkeypatch.setattr(device_service, "connect_db", database.connect)
     monkeypatch.setattr(auth, "connect_db", lambda: FakeAuthConnection(database))
     return app, database
 
@@ -336,6 +337,14 @@ def test_database_failure_rolls_back_all_device_writes(api):
     assert database.class_names == {}
     assert database.inheritance == set()
     assert database.co == set()
+
+
+@pytest.mark.parametrize("name", ["", "   ", "x" * 101, None])
+def test_device_service_rejects_invalid_name_before_database_access(api, name):
+    with pytest.raises(device_service.DeviceNameValidationError):
+        device_service.create_device(member_oid=41, personal_cid=141, name=name)
+
+    assert api[1].objects == {}
 
 
 def test_parallel_same_name_requests_create_only_one_device(api):

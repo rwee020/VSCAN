@@ -3,11 +3,14 @@
 import json
 import os
 
+import aiohttp
 from fastapi import APIRouter, HTTPException, Request
 from dotenv import load_dotenv
+from starlette.concurrency import run_in_threadpool
 
 from ..upload_repo import (save_uploaded_file,save_scan_results,get_scan_results)
 from ..compare import compare_software
+from ..services import device_service, member_service
 
 
 from linebot.v3.webhook import WebhookParser
@@ -20,7 +23,8 @@ from linebot.v3.messaging import (
     AsyncMessagingApiBlob,
     ButtonsTemplate,
     TemplateMessage,
-    PostbackAction
+    PostbackAction,
+    ApiException,
 )
 from linebot.v3.exceptions import InvalidSignatureError
 from linebot.v3.webhooks import (
@@ -28,7 +32,8 @@ from linebot.v3.webhooks import (
     TextMessageContent,
     FollowEvent,
     FileMessageContent,
-    PostbackEvent
+    PostbackEvent,
+    UserSource,
 )
 
 
@@ -39,6 +44,26 @@ async_api_client = None
 line_bot_api = None
 line_bot_blob_api = None
 parser = None
+
+
+class BotMemberError(Exception):
+    pass
+
+
+class BotMemberIdentityError(BotMemberError):
+    pass
+
+
+class BotMemberProfileError(BotMemberError):
+    pass
+
+
+class BotMemberInitializationError(BotMemberError):
+    pass
+
+
+class BotMemberDatabaseError(BotMemberError):
+    pass
 
 
 async def initialize_line_client():
@@ -91,20 +116,104 @@ Out-File "$env:USERPROFILE\Desktop\software.json" -Encoding UTF8
 
 
 async def handle_follow(event: FollowEvent):
+    try:
+        await ensure_bot_member(event, ensure_class=True)
+        reply_text = (
+            "歡迎加入 VSCAN！\n\n"
+            "我是系統安全掃描機器人。\n"
+            "你可以輸入「功能」查看目前可使用的功能。"
+        )
+    except BotMemberIdentityError:
+        reply_text = "目前僅支援一對一聊天室，請私訊 VSCAN Bot。"
+    except BotMemberProfileError:
+        reply_text = "目前無法取得 LINE 個人資料，請稍後再試。"
+    except BotMemberError:
+        reply_text = "會員初始化失敗，請稍後再試。"
+
     await line_bot_api.reply_message(
         ReplyMessageRequest(
             reply_token=event.reply_token,
-            messages=[
-                TextMessage(
-                    text=(
-                        "歡迎加入 VSCAN！\n\n"
-                        "我是系統安全掃描機器人。\n"
-                        "你可以輸入「功能」查看目前可使用的功能。"
-                    )
-                )
-            ]
+            messages=[TextMessage(text=reply_text)]
         )
     )
+
+
+def _upsert_bot_member(
+    line_user_id: str,
+    display_name: str | None,
+    picture_url: str | None,
+) -> dict:
+    try:
+        return member_service.upsert_member(
+            line_user_id=line_user_id,
+            display_name=display_name,
+            picture_url=picture_url,
+            update_last_login=False,
+        )
+    except member_service.MemberClassInitializationError as error:
+        raise BotMemberInitializationError from error
+    except (
+        member_service.MemberDatabaseError,
+        member_service.MemberDisplayNameRequiredError,
+    ) as error:
+        raise BotMemberDatabaseError from error
+
+
+async def ensure_bot_member(
+    event: FollowEvent | MessageEvent,
+    ensure_class: bool = False,
+) -> dict:
+    source = getattr(event, "source", None)
+    if not isinstance(source, UserSource):
+        raise BotMemberIdentityError
+
+    line_user_id = source.user_id
+    if not isinstance(line_user_id, str) or not line_user_id.strip():
+        raise BotMemberIdentityError
+
+    try:
+        member = await run_in_threadpool(
+            member_service.get_member_by_line_user_id,
+            line_user_id,
+        )
+    except member_service.MemberClassMissingError as error:
+        member = error.member
+        ensure_class = True
+    except (
+        member_service.MemberClassAmbiguousError,
+        member_service.MemberClassInitializationError,
+    ) as error:
+        raise BotMemberInitializationError from error
+    except member_service.MemberDatabaseError as error:
+        raise BotMemberDatabaseError from error
+
+    if member is not None:
+        if ensure_class:
+            return await run_in_threadpool(
+                _upsert_bot_member,
+                line_user_id,
+                member["display_name"],
+                member["picture_url"],
+            )
+        return member
+
+    if line_bot_api is None:
+        raise BotMemberProfileError
+    try:
+        profile = await line_bot_api.get_profile(line_user_id)
+    except (ApiException, aiohttp.ClientError, TimeoutError) as error:
+        raise BotMemberProfileError from error
+
+    if profile.user_id != line_user_id:
+        raise BotMemberProfileError
+
+    return await run_in_threadpool(
+        _upsert_bot_member,
+        line_user_id,
+        profile.display_name,
+        profile.picture_url,
+    )
+
 
 async def handle_postback(event):
 
@@ -163,7 +272,26 @@ async def handle_text_message(event):
 
     user_text = event.message.text.strip()
 
-    reply_message = get_reply(user_text)
+    if user_text == "新增設備":
+        reply_message = [
+            TextMessage(text="請輸入：新增設備 設備名稱")
+        ]
+    elif (
+        user_text.startswith("新增設備")
+        and len(user_text) > len("新增設備")
+        and user_text[len("新增設備")].isspace()
+    ):
+        device_name = user_text[len("新增設備"):].strip()
+        if not device_name:
+            reply_message = [
+                TextMessage(text="請輸入：新增設備 設備名稱")
+            ]
+        else:
+            reply_message = [
+                TextMessage(text=await create_bot_device(event, device_name))
+            ]
+    else:
+        reply_message = get_reply(user_text)
 
     await line_bot_api.reply_message(
         ReplyMessageRequest(
@@ -171,6 +299,42 @@ async def handle_text_message(event):
             messages=reply_message
         )
     )
+
+
+async def create_bot_device(event: MessageEvent, name: str) -> str:
+    try:
+        member = await ensure_bot_member(event)
+    except BotMemberIdentityError:
+        return "新增設備僅支援一對一聊天室，請私訊 VSCAN Bot。"
+    except BotMemberInitializationError:
+        return "會員初始化失敗，請稍後再試。"
+    except BotMemberError:
+        return "目前無法確認會員身分，請稍後再試。"
+
+    try:
+        device = await run_in_threadpool(
+            device_service.create_device,
+            member_oid=member["id"],
+            personal_cid=member["personal_cid"],
+            name=name,
+        )
+    except device_service.DeviceNameValidationError:
+        return "設備名稱不可為空，且長度需為 1 至 100 字元。"
+    except device_service.DeviceAlreadyExistsError:
+        return "設備名稱已存在，請改用其他名稱。"
+    except (
+        device_service.DeviceParentClassError,
+        device_service.DeviceClassCreationError,
+        device_service.DeviceClassAlreadyAssociatedError,
+    ):
+        return "設備分類異常，無法新增設備，請聯絡管理員。"
+    except (
+        device_service.DeviceCreationError,
+        device_service.DeviceDatabaseError,
+    ):
+        return "資料庫操作失敗，請稍後再試。"
+
+    return f"設備「{device['name']}」新增成功。"
 
 
 async def handle_file_message(event):
@@ -302,6 +466,7 @@ def get_reply(user_text):
                 text=(
                     "VSCAN 功能：\n\n"
                     "1.取得掃描指令\n"
+                    "2.新增設備（輸入「新增設備 設備名稱」）\n"
                     # "2.掃描服務\n"
                     # "3.漏洞查詢\n"
                     # "4.系統狀態"

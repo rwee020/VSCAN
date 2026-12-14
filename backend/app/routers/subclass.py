@@ -4,7 +4,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..auth import get_current_user
-from ..upload_repo import connect_db
+from ..database import connect_db
 
 
 router = APIRouter()
