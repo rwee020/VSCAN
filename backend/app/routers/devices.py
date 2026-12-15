@@ -46,6 +46,12 @@ def create_device(
             personal_cid=member["personal_cid"],
             name=request.name,
         )
+    except device_service.DeviceMemberNotFoundError as error:
+        raise HTTPException(
+            status_code=401,
+            detail="Member no longer exists",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
     except device_service.DeviceNameValidationError as error:
         raise HTTPException(
             status_code=422,

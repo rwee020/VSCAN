@@ -33,6 +33,14 @@ class DeviceDatabaseError(Exception):
     pass
 
 
+class DeviceMemberNotFoundError(Exception):
+    pass
+
+
+class DeviceAccessDeniedError(Exception):
+    pass
+
+
 def _insert_class(cursor: Any, parent_cid: int, parent_name: str, name: str) -> int:
     cursor.execute(
         "SELECT public.insertClass(%s, %s, %s);",
@@ -54,6 +62,13 @@ def create_device(member_oid: int, personal_cid: int, name: str) -> dict[str, An
     try:
         with connect_db() as connection:
             with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT 1 FROM public.member WHERE oid = %s",
+                    (member_oid,),
+                )
+                if cursor.fetchone() is None:
+                    raise DeviceMemberNotFoundError
+
                 cursor.execute(
                     """
                     SELECT child.cid
@@ -117,6 +132,17 @@ def create_device(member_oid: int, personal_cid: int, name: str) -> dict[str, An
                     """,
                     (device_oid,),
                 )
+                cursor.execute(
+                    """
+                    SELECT 1
+                    FROM public.device AS d
+                    JOIN public.object AS o ON o.oid = d.oid
+                    WHERE d.oid = %s AND o.object_type = 'device'
+                    """,
+                    (device_oid,),
+                )
+                if cursor.fetchone() is None:
+                    raise DeviceCreationError
 
                 device_cid = _insert_class(
                     cursor,
@@ -144,7 +170,84 @@ def create_device(member_oid: int, personal_cid: int, name: str) -> dict[str, An
 
                 for child_name in ("Upload", "Software", "Result"):
                     _insert_class(cursor, device_cid, name, child_name)
+
+                cursor.execute(
+                    """
+                    INSERT INTO public.orel (source_oid, target_oid)
+                    VALUES (%s, %s)
+                    """,
+                    (member_oid, device_oid),
+                )
     except psycopg.Error as error:
         raise DeviceDatabaseError from error
 
     return {"oid": device_oid, "cid": device_cid, "name": name}
+
+
+def _fetch_member_devices(
+    cursor: Any,
+    member_oid: int,
+    device_oid: int | None = None,
+) -> list[tuple[Any, ...]]:
+    cursor.execute(
+        "SELECT 1 FROM public.member WHERE oid = %s",
+        (member_oid,),
+    )
+    if cursor.fetchone() is None:
+        raise DeviceMemberNotFoundError
+
+    if device_oid is None:
+        cursor.execute(
+            """
+            SELECT
+                device_oid AS oid,
+                device_name AS name,
+                os_name
+            FROM public.vd_member_device
+            WHERE member_oid = %s
+            ORDER BY device_oid
+            """,
+            (member_oid,),
+        )
+    else:
+        cursor.execute(
+            """
+            SELECT
+                device_oid AS oid,
+                device_name AS name,
+                os_name
+            FROM public.vd_member_device
+            WHERE member_oid = %s AND device_oid = %s
+            """,
+            (member_oid, device_oid),
+        )
+    return cursor.fetchall()
+
+
+def get_devices(member_oid: int) -> list[dict[str, Any]]:
+    try:
+        with connect_db() as connection:
+            with connection.cursor() as cursor:
+                rows = _fetch_member_devices(cursor, member_oid)
+    except psycopg.Error as error:
+        raise DeviceDatabaseError from error
+
+    return [
+        {"oid": row[0], "name": row[1], "os_name": row[2]}
+        for row in rows
+    ]
+
+
+def verify_device_access(member_oid: int, device_oid: int) -> dict[str, Any]:
+    try:
+        with connect_db() as connection:
+            with connection.cursor() as cursor:
+                rows = _fetch_member_devices(cursor, member_oid, device_oid)
+    except psycopg.Error as error:
+        raise DeviceDatabaseError from error
+
+    if not rows:
+        raise DeviceAccessDeniedError
+
+    row = rows[0]
+    return {"oid": row[0], "name": row[1], "os_name": row[2]}

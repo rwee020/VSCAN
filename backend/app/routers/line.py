@@ -320,6 +320,8 @@ async def create_bot_device(event: MessageEvent, name: str) -> str:
         )
     except device_service.DeviceNameValidationError:
         return "設備名稱不可為空，且長度需為 1 至 100 字元。"
+    except device_service.DeviceMemberNotFoundError:
+        return "目前無法確認會員身分，請稍後再試。"
     except device_service.DeviceAlreadyExistsError:
         return "設備名稱已存在，請改用其他名稱。"
     except (
