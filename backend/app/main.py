@@ -3,17 +3,18 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from .line_bot import client as line_client
 from .routers import devices, line_auth, liff, line, subclass
 from .routers.liff import LIFF_DIR
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await line.initialize_line_client()
+    await line_client.initialize_line_client()
     try:
         yield
     finally:
-        await line.shutdown_line_client()
+        await line_client.shutdown_line_client()
 
 
 app = FastAPI(lifespan=lifespan)
