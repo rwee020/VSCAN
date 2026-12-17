@@ -1,4 +1,4 @@
-
+﻿
 $paths = @(
     @{
         Path = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"

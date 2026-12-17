@@ -1,4 +1,5 @@
 import math
+from pathlib import Path
 
 from linebot.v3.messaging import (
     ButtonsTemplate,
@@ -16,20 +17,24 @@ from linebot.v3.messaging import (
 _UPLOAD_MENU_PAGE_SIZE = 12
 _UPLOAD_FLEX_TEXT_MAX_LENGTH = 200
 
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+_SCAN_SCRIPT_PATH = _PROJECT_ROOT / "scripts" / "windows" / "collect_software.ps1"
 
-SCAN_COMMAND = r'''
-$software = Get-ItemProperty `
-"HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*", `
-"HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*", `
-"HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" |
-Where-Object { $_.DisplayName } |
-Sort-Object DisplayName -Unique |
-Select-Object DisplayName, DisplayVersion, Publisher
+try:
+    SCAN_COMMAND = _SCAN_SCRIPT_PATH.read_text(encoding="utf-8-sig").strip()
+except FileNotFoundError as exc:
+    raise RuntimeError(
+        f"VSCAN 掃描指令檔案不存在：{_SCAN_SCRIPT_PATH}"
+    ) from exc
+except (OSError, UnicodeDecodeError) as exc:
+    raise RuntimeError(
+        f"VSCAN 掃描指令檔案讀取失敗：{_SCAN_SCRIPT_PATH}"
+    ) from exc
 
-$software |
-ConvertTo-Json |
-Out-File "$env:USERPROFILE\Desktop\software.json" -Encoding UTF8
-'''
+if not SCAN_COMMAND.strip():
+    raise RuntimeError(
+        f"VSCAN 掃描指令檔案內容為空：{_SCAN_SCRIPT_PATH}"
+    )
 
 
 def _upload_flex_text(value) -> str:
@@ -204,8 +209,8 @@ def get_reply(user_text):
                     "1. 複製下一則訊息中的完整指令\n"
                     "2. 開啟 Windows PowerShell\n"
                     "3. 貼上指令並按 Enter 執行\n"
-                    "4. 執行完成後桌面會產生 software.json\n"
-                    "5. 將 software.json 上傳給我"
+                    "4. 執行完成後桌面會產生 vscan_software_v3.json\n"
+                    "5. 將 vscan_software_v3.json 上傳給我"
                 )
             ),
 

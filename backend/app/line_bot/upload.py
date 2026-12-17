@@ -1,25 +1,68 @@
-import aiohttp
+import asyncio
 import logging
 import math
 import time
+import traceback
 from datetime import datetime, timezone
 
+import aiohttp
 from linebot.v3.messaging import (
     ApiException,
-    ButtonsTemplate,
     ReplyMessageRequest,
-    TemplateMessage,
-    PostbackAction,
 )
 from linebot.v3.webhooks import PostbackEvent
 from starlette.concurrency import run_in_threadpool
 
-from ..services import device_service, pending_upload_service
+from ..services import (
+    device_service,
+    pending_upload_service,
+    software_json_service,
+    softwarelog_service,
+)
 from . import client, member as member_bot, messages, webhook_guard
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("uvicorn.error")
 
 MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024
+
+
+def _safe_traceback(error: Exception) -> str:
+    frames = []
+    current = error
+    while current is not None:
+        if current.__traceback__ is not None:
+            frames.extend(traceback.format_tb(current.__traceback__))
+        current = current.__cause__
+    return "".join(frames)
+
+
+def _safe_json_validation_reason(
+    error: software_json_service.SoftwareJsonValidationError,
+) -> str:
+    message = str(error)
+    if "重複欄位名稱" in message:
+        return "duplicate_key"
+    if "不是合法 JSON" in message:
+        return "syntax"
+    if "UTF-8" in message:
+        return "encoding"
+    if any(
+        value in message
+        for value in ("JSONB", "NUL", "Unicode", "非有限數值", "不可包含")
+    ):
+        return "unsupported_value"
+    if "summary" in message:
+        return "summary"
+    if "scanned_at" in message:
+        return "timestamp"
+    if any(
+        value in message
+        for value in ("software", "product_code", "registry_")
+    ):
+        return "software_item"
+    if "schema_version" in message or "最外層" in message:
+        return "schema"
+    return "structure_or_field"
 
 
 async def _show_upload_menu(event, upload, member, page: int = 1, devices=None):
@@ -51,33 +94,91 @@ async def _show_upload_menu(event, upload, member, page: int = 1, devices=None):
 
 async def _release_claim(member_oid: int, message_id: str, processing_id: str):
     try:
-        await pending_upload_service.release_pending_upload(
+        released = await pending_upload_service.release_pending_upload(
             member_oid,
             message_id,
             processing_id,
         )
     except Exception:
         logger.exception("Could not release pending upload claim")
-        try:
-            await pending_upload_service.remove_pending_upload(
-                member_oid,
-                message_id,
-                processing_id,
-            )
-        except Exception:
-            logger.exception("Could not remove failed pending upload claim")
+    else:
+        if released is not None:
+            return True
+
+    try:
+        removed = await pending_upload_service.remove_pending_upload(
+            member_oid,
+            message_id,
+            processing_id,
+        )
+    except Exception:
+        logger.exception("Could not remove failed pending upload claim")
+        removed = False
+    if removed:
+        return True
+
+    try:
+        current_upload = await pending_upload_service.get_pending_upload(member_oid)
+    except Exception as error:
+        logger.error(
+            "Could not verify pending upload claim cleanup (%s)\n%s",
+            type(error).__name__,
+            _safe_traceback(error),
+        )
+        return False
+    return (
+        current_upload is None
+        or current_upload.message_id != message_id
+        or current_upload.state
+        is not pending_upload_service.PendingUploadState.PROCESSING
+    )
 
 
 async def _remove_claim(member_oid: int, message_id: str, processing_id: str):
     try:
-        return await pending_upload_service.remove_pending_upload(
+        removed = await pending_upload_service.remove_pending_upload(
             member_oid,
             message_id,
             processing_id,
         )
     except Exception:
         logger.exception("Could not remove pending upload claim")
+        removed = False
+    if removed:
+        return True
+
+    try:
+        current_upload = await pending_upload_service.get_pending_upload(member_oid)
+    except Exception as error:
+        logger.error(
+            "Could not verify pending upload removal (%s)\n%s",
+            type(error).__name__,
+            _safe_traceback(error),
+        )
         return False
+    return (
+        current_upload is None
+        or current_upload.message_id != message_id
+        or current_upload.state
+        is not pending_upload_service.PendingUploadState.PROCESSING
+    )
+
+
+async def _reply_upload_result(event, text: str):
+    try:
+        await client._reply_text(event, text)
+    except (ApiException, aiohttp.ClientError, asyncio.TimeoutError) as error:
+        logger.warning(
+            "Could not send upload result to LINE (%s)\n%s",
+            type(error).__name__,
+            _safe_traceback(error),
+        )
+    except Exception as error:
+        logger.error(
+            "Unexpected error while sending upload result to LINE (%s)\n%s",
+            type(error).__name__,
+            _safe_traceback(error),
+        )
 
 
 async def handle_postback(event: PostbackEvent):
@@ -140,7 +241,7 @@ async def handle_postback(event: PostbackEvent):
             device_oid=value,
         )
     except device_service.DeviceAccessDeniedError:
-        await client._reply_text(event, "無法使用此設備，請選擇自己的設備。")
+        await client._reply_text(event, "無法完成此操作，請稍後再試。")
         return
     except (
         device_service.DeviceMemberNotFoundError,
@@ -158,31 +259,107 @@ async def handle_postback(event: PostbackEvent):
         return
 
     claim_active = True
+    cleanup_action = "remove"
+    reply_text = "處理檔案時發生錯誤，請重新上傳或稍後再試。"
     try:
-        await client._reply_text(
-            event,
-            f"已確認設備「{device['name']}」（Device OID：{device['oid']}）。"
-            "本階段尚未處理檔案。",
+        upload_details = claim.upload
+        if (
+            type(upload_details.file_size) is not int
+            or upload_details.file_size <= 0
+        ):
+            raise client.LineFileDownloadPermanentError(
+                "Pending upload has invalid file size metadata."
+            )
+        if upload_details.file_size > MAX_UPLOAD_SIZE_BYTES:
+            raise client.LineFileTooLargeError(
+                f"File exceeds {MAX_UPLOAD_SIZE_BYTES} bytes."
+            )
+        file_content = await client.download_file(
+            upload_details.message_id,
+            MAX_UPLOAD_SIZE_BYTES,
         )
-        claim_active = not await _remove_claim(
-            member["id"],
-            message_id,
-            claim.processing_id,
+        if len(file_content) > MAX_UPLOAD_SIZE_BYTES:
+            raise client.LineFileTooLargeError(
+                f"Downloaded file exceeds {MAX_UPLOAD_SIZE_BYTES} bytes."
+            )
+        parsed_data = software_json_service.parse_software_json(file_content)
+        log_id = await run_in_threadpool(
+            softwarelog_service.create_softwarelog,
+            device_oid=device["oid"],
+            uploadby=member["id"],
+            message_id=upload_details.message_id,
+            file_name=upload_details.file_name,
+            file_size=len(file_content),
+            raw_json=parsed_data,
+            uploaded_at=upload_details.received_at,
         )
-    except (ApiException, aiohttp.ClientError, TimeoutError):
-        await _release_claim(member["id"], message_id, claim.processing_id)
-        claim_active = False
-        logger.exception("Could not confirm selected upload device to LINE")
-    except Exception:
-        logger.exception("Unexpected error while confirming selected device")
-        claim_active = not await _remove_claim(
-            member["id"],
-            message_id,
-            claim.processing_id,
+        reply_text = (
+            f"設備：{device['name']}\n"
+            f"檔案：{upload_details.file_name}\n"
+            f"軟體總數：{len(parsed_data['software'])}\n"
+            f"上傳紀錄編號：{log_id}\n\n"
+            "JSON 格式驗證成功，原始資料已儲存至資料庫。\n"
+            "尚未進行軟體正規化及漏洞比對。"
+        )
+    except client.LineFileDownloadTemporaryError:
+        cleanup_action = "release"
+        reply_text = "目前無法下載檔案，請稍後重試；若待處理檔案已逾期，請重新上傳。"
+    except softwarelog_service.SoftwareLogTransientDatabaseError:
+        cleanup_action = "release"
+        reply_text = "目前無法儲存上傳資料，請於檔案逾期前稍後重試。"
+    except softwarelog_service.SoftwareLogDeviceAccessDeniedError:
+        reply_text = "無法完成此操作，請稍後再試。"
+    except softwarelog_service.SoftwareLogDataConflictError:
+        reply_text = "目前無法處理此檔案，請重新上傳或稍後再試。"
+    except softwarelog_service.SoftwareLogDatabaseError:
+        reply_text = "目前無法儲存上傳資料，請重新上傳檔案或稍後再試。"
+    except softwarelog_service.SoftwareLogUnexpectedError:
+        reply_text = "目前無法處理此檔案，請稍後再試。"
+    except (
+        client.LineFileNotFoundError,
+        client.LineFileDownloadPermanentError,
+        client.LineFileTooLargeError,
+        software_json_service.SoftwareJsonValidationError,
+    ) as error:
+        if isinstance(error, client.LineFileNotFoundError):
+            reply_text = "LINE 上的檔案已不存在，請重新上傳。"
+        elif isinstance(error, client.LineFileTooLargeError):
+            reply_text = (
+                f"實際檔案大小超過 {MAX_UPLOAD_SIZE_BYTES // (1024 * 1024)} MB，"
+                "請重新上傳符合限制的檔案。"
+            )
+        elif isinstance(error, software_json_service.SoftwareJsonValidationError):
+            logger.info(
+                "Uploaded JSON failed validation (reason=%s)",
+                _safe_json_validation_reason(error),
+            )
+            reply_text = "檔案驗證失敗，請重新執行掃描指令後上傳。"
+        else:
+            reply_text = "LINE 無法提供此檔案，請重新上傳。"
+    except Exception as error:
+        logger.error(
+            "Unexpected error while processing uploaded JSON (%s)\n%s",
+            type(error).__name__,
+            _safe_traceback(error),
         )
     finally:
         if claim_active:
-            await _release_claim(member["id"], message_id, claim.processing_id)
+            if cleanup_action == "release":
+                claim_active = not await _release_claim(
+                    member["id"],
+                    message_id,
+                    claim.processing_id,
+                )
+            else:
+                claim_active = not await _remove_claim(
+                    member["id"],
+                    message_id,
+                    claim.processing_id,
+                )
+            if claim_active:
+                reply_text += "\n上傳狀態暫時無法確認，請稍後再試。"
+
+    await _reply_upload_result(event, reply_text)
 
 
 async def _continue_upload(event):

@@ -260,7 +260,7 @@ def test_follow_reports_member_creation_database_failure(monkeypatch):
     run_async(line_member.handle_follow(make_event()))
 
     reply = line_client.line_bot_api.reply_message.call_args.args[0]
-    assert reply.messages[0].text == "會員初始化失敗，請稍後再試。"
+    assert reply.messages[0].text == "目前無法處理此操作，請稍後再試。"
     assert "database" not in reply.messages[0].text.lower()
 
 
@@ -342,7 +342,7 @@ def test_bot_add_device_rejects_name_over_100_characters(monkeypatch):
 
     assert len(create_device.call_args.kwargs["name"]) == 101
     reply = api.reply_message.call_args.args[0]
-    assert "1 至 100" in reply.messages[0].text
+    assert reply.messages[0].text == "設備名稱不可為空，且長度需為 1 至 100 字元。"
 
 
 def test_bot_add_device_preserves_spaces_in_name(monkeypatch):
@@ -457,7 +457,7 @@ def test_bot_add_device_reports_member_confirmation_failure(monkeypatch):
 
     create_device.assert_not_called()
     reply = api.reply_message.call_args.args[0]
-    assert reply.messages[0].text == "目前無法確認會員身分，請稍後再試。"
+    assert reply.messages[0].text == "目前無法新增設備，請稍後再試。"
 
 
 def test_bot_add_device_reports_member_initialization_failure(monkeypatch):
@@ -475,10 +475,13 @@ def test_bot_add_device_reports_member_initialization_failure(monkeypatch):
 
     create_device.assert_not_called()
     reply = api.reply_message.call_args.args[0]
-    assert reply.messages[0].text == "會員初始化失敗，請稍後再試。"
+    assert reply.messages[0].text == "目前無法新增設備，請稍後再試。"
 
 
-def test_bot_add_device_reports_database_failure_without_details(monkeypatch):
+def test_bot_add_device_reports_database_failure_without_details(
+    monkeypatch,
+    caplog,
+):
     install_direct_threadpool(monkeypatch)
     api = install_text_reply_api(monkeypatch)
     monkeypatch.setattr(
@@ -495,8 +498,11 @@ def test_bot_add_device_reports_database_failure_without_details(monkeypatch):
     run_async(line_commands.handle_text_message(make_text_event("新增設備 PC4")))
 
     reply = api.reply_message.call_args.args[0]
-    assert reply.messages[0].text == "資料庫操作失敗，請稍後再試。"
+    assert reply.messages[0].text == "目前無法新增設備，請稍後再試。"
     assert "secret detail" not in reply.messages[0].text
+    assert "Device creation failed (DeviceDatabaseError)" in caplog.text
+    assert "secret detail" not in caplog.text
+    assert "commands.py" in caplog.text
     assert api.reply_message.await_count == 1
 
 

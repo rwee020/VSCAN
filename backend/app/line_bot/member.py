@@ -40,7 +40,7 @@ async def handle_follow(event: FollowEvent):
     except BotMemberProfileError:
         reply_text = "目前無法取得 LINE 個人資料，請稍後再試。"
     except BotMemberError:
-        reply_text = "會員初始化失敗，請稍後再試。"
+        reply_text = "目前無法處理此操作，請稍後再試。"
 
     await client.line_bot_api.reply_message(
         ReplyMessageRequest(
@@ -133,7 +133,7 @@ async def _ensure_event_member(event):
     except BotMemberIdentityError:
         await client._reply_text(event, "目前僅支援一對一聊天室，請私訊 VSCAN Bot。")
     except BotMemberInitializationError:
-        await client._reply_text(event, "會員初始化失敗，請稍後再試。")
+        await client._reply_text(event, "目前無法處理此操作，請稍後再試。")
     except BotMemberError:
-        await client._reply_text(event, "目前無法確認會員身分，請稍後再試。")
+        await client._reply_text(event, "目前無法處理此操作，請稍後再試。")
     return None
