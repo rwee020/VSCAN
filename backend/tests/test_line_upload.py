@@ -20,6 +20,7 @@ from backend.app.services import (
     device_service,
     pending_upload_service,
     softwarelog_service,
+    software_service,
 )
 
 
@@ -73,6 +74,28 @@ def bot(monkeypatch):
         softwarelog_service,
         "create_softwarelog",
         MagicMock(return_value=701),
+    )
+    monkeypatch.setattr(
+        line_upload,
+        "normalize_inventory",
+        MagicMock(return_value=[
+            {
+                "name": "Example Software",
+                "search_name": "example software",
+                "publisher": "Example Publisher",
+                "normalized_publisher": "example publisher",
+            }
+        ]),
+    )
+    monkeypatch.setattr(
+        software_service,
+        "process_software_inventory",
+        MagicMock(return_value=77),
+    )
+    monkeypatch.setattr(
+        software_service,
+        "mark_softwarelog_failed",
+        MagicMock(return_value=True),
     )
     line_webhook_guard._seen_webhook_events.clear()
     line_webhook_guard._seen_message_ids.clear()
@@ -349,11 +372,9 @@ def test_existing_device_selection_verifies_and_removes_upload(bot, monkeypatch)
     )
     assert run(pending_upload_service.get_pending_upload(member["id"])) is None
     assert "設備：Laptop" in last_reply_text(api)
-    assert "檔案：software.json" in last_reply_text(api)
-    assert "軟體總數：1" in last_reply_text(api)
-    assert "上傳紀錄編號：701" in last_reply_text(api)
-    assert "JSON 格式驗證成功，原始資料已儲存至資料庫。" in last_reply_text(api)
-    assert "尚未進行軟體正規化及漏洞比對。" in last_reply_text(api)
+    assert "軟體清單處理完成。" in last_reply_text(api)
+    assert "正規化筆數：1 筆" in last_reply_text(api)
+    assert "軟體數量：77 筆" in last_reply_text(api)
     softwarelog_service.create_softwarelog.assert_called_once_with(
         device_oid=501,
         uploadby=member["id"],
@@ -368,6 +389,131 @@ def test_existing_device_selection_verifies_and_removes_upload(bot, monkeypatch)
             tz=timezone.utc,
         ),
     )
+    line_upload.normalize_inventory.assert_called_once_with(
+        line_upload.software_json_service.parse_software_json(
+            VALID_SOFTWARE_JSON
+        )
+    )
+    software_service.process_software_inventory.assert_called_once_with(
+        701,
+        member["id"],
+        501,
+        line_upload.normalize_inventory.return_value,
+    )
+
+
+def test_normalization_runs_after_softwarelog_commit_and_logs_duration(
+    bot,
+    monkeypatch,
+    caplog,
+):
+    member, api = bot
+    events = []
+
+    def create_softwarelog(**kwargs):
+        events.append("softwarelog")
+        return 701
+
+    def normalize_inventory(raw_json):
+        events.append("normalize")
+        assert raw_json["software"][0]["name"] == "Example Software"
+        return [{"search_name": "example software"}]
+
+    def process_software_inventory(*args):
+        events.append("software")
+        return 77
+
+    monkeypatch.setattr(
+        softwarelog_service,
+        "create_softwarelog",
+        MagicMock(side_effect=create_softwarelog),
+    )
+    monkeypatch.setattr(
+        line_upload,
+        "normalize_inventory",
+        MagicMock(side_effect=normalize_inventory),
+    )
+    monkeypatch.setattr(
+        software_service,
+        "process_software_inventory",
+        MagicMock(side_effect=process_software_inventory),
+    )
+    monkeypatch.setattr(
+        line_upload,
+        "time",
+        SimpleNamespace(
+            time=time.time,
+            perf_counter=MagicMock(side_effect=[10.0, 10.012]),
+        ),
+    )
+    caplog.set_level("INFO")
+    run(line_upload.handle_file_message(file_event()))
+
+    run(line_upload.handle_postback(postback("upload_select:message-1:501")))
+
+    assert events == ["softwarelog", "normalize", "software"]
+    assert (
+        "Software normalization completed | Log ID=701"
+        " | Input Count=1 | Output Count=1 | Duration=0.012s"
+    ) in caplog.text
+    assert "軟體清單處理完成。" in last_reply_text(api)
+
+
+def test_normalization_failure_keeps_softwarelog_and_returns_generic_reply(
+    bot,
+    caplog,
+):
+    member, api = bot
+    line_upload.normalize_inventory.side_effect = RuntimeError(
+        "secret normalization details"
+    )
+    run(line_upload.handle_file_message(file_event()))
+
+    run(line_upload.handle_postback(postback("upload_select:message-1:501")))
+
+    assert run(pending_upload_service.get_pending_upload(member["id"])) is None
+    softwarelog_service.create_softwarelog.assert_called_once()
+    line_upload.normalize_inventory.assert_called_once()
+    software_service.process_software_inventory.assert_not_called()
+    software_service.mark_softwarelog_failed.assert_called_once_with(
+        701,
+        member["id"],
+        501,
+        "normalizer_or_processing_failure",
+    )
+    text = last_reply_text(api)
+    assert "處理檔案時發生錯誤" in text
+    assert "JSON 格式驗證成功" not in text
+    assert "secret normalization details" not in text
+    assert "secret normalization details" not in caplog.text
+    assert "Unexpected error while processing uploaded JSON (RuntimeError)" in caplog.text
+
+
+def test_software_sync_failure_does_not_report_success(bot):
+    member, api = bot
+    software_service.process_software_inventory.side_effect = (
+        software_service.SoftwareInventoryDatabaseError
+    )
+    run(line_upload.handle_file_message(file_event()))
+
+    run(line_upload.handle_postback(postback("upload_select:message-1:501")))
+
+    assert run(pending_upload_service.get_pending_upload(member["id"])) is None
+    software_service.process_software_inventory.assert_called_once()
+    text = last_reply_text(api)
+    assert "目前無法處理此檔案" in text
+    assert "軟體清單處理完成。" not in text
+
+
+def test_completed_softwarelog_reply_is_distinct_from_zero_software(bot):
+    member, api = bot
+    software_service.process_software_inventory.return_value = None
+    run(line_upload.handle_file_message(file_event()))
+
+    run(line_upload.handle_postback(postback("upload_select:message-1:501")))
+
+    assert run(pending_upload_service.get_pending_upload(member["id"])) is None
+    assert last_reply_text(api) == "此軟體清單已處理完成"
 
 
 def test_unowned_device_is_rejected_without_claiming_upload(bot, monkeypatch):
@@ -595,7 +741,7 @@ def test_remove_failure_is_reported_after_successful_validation(bot, monkeypatch
     run(line_upload.handle_postback(postback("upload_select:message-1:501")))
 
     text = last_reply_text(api)
-    assert "JSON 格式驗證成功" in text
+    assert "軟體清單處理完成。" in text
     assert "上傳狀態暫時無法確認" in text
     upload = run(pending_upload_service.get_pending_upload(member["id"]))
     assert upload.state is pending_upload_service.PendingUploadState.PROCESSING
@@ -660,6 +806,7 @@ def test_temporary_softwarelog_failure_releases_upload_for_retry(bot):
     upload = run(pending_upload_service.get_pending_upload(member["id"]))
     assert upload.state is pending_upload_service.PendingUploadState.SELECTING_DEVICE
     assert "稍後重試" in last_reply_text(api)
+    line_upload.normalize_inventory.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -680,6 +827,7 @@ def test_permanent_softwarelog_failure_removes_upload(bot, error):
 
     assert run(pending_upload_service.get_pending_upload(member["id"])) is None
     assert "JSON 格式驗證成功" not in last_reply_text(api)
+    line_upload.normalize_inventory.assert_not_called()
 
 
 def test_softwarelog_device_access_denial_does_not_disclose_device_state(bot):
@@ -760,16 +908,28 @@ def test_empty_software_list_succeeds_and_reports_zero(bot):
       "summary": {"total": 0, "hklm64": 0, "hklm32": 0, "hkcu": 0},
       "software": []
     }"""
+    line_upload.normalize_inventory.return_value = []
+    software_service.process_software_inventory.return_value = 0
     run(line_upload.handle_file_message(file_event()))
 
     run(line_upload.handle_postback(postback("upload_select:message-1:501")))
 
     assert run(pending_upload_service.get_pending_upload(member["id"])) is None
-    assert "軟體總數：0" in last_reply_text(api)
+    assert "正規化筆數：0 筆" in last_reply_text(api)
+    assert "軟體數量：0 筆" in last_reply_text(api)
     softwarelog_service.create_softwarelog.assert_called_once()
     assert softwarelog_service.create_softwarelog.call_args.kwargs["raw_json"][
         "software"
     ] == []
+    line_upload.normalize_inventory.assert_called_once_with(
+        softwarelog_service.create_softwarelog.call_args.kwargs["raw_json"]
+    )
+    software_service.process_software_inventory.assert_called_once_with(
+        701,
+        member["id"],
+        501,
+        [],
+    )
 
 
 def test_cancel_continue_and_page_controls(bot, monkeypatch):

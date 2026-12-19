@@ -58,7 +58,7 @@ def _can_access_class(cursor: Any, member_oid: int, cid: int) -> bool:
 
 
 @router.get("/api/subclass/pcid/{id}")
-async def get_subclasses(
+def get_subclasses(
     id: int,
     member: dict[str, Any] = Depends(get_current_user),
 ) -> list[dict[str, Any]]:

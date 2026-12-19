@@ -1,0 +1,152 @@
+.software-page {
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+}
+
+.software-toolbar {
+    display: grid;
+    gap: 12px;
+}
+
+.software-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.software-heading h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.software-count {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.software-search {
+    display: block;
+}
+
+.software-search input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 13px;
+}
+
+.software-search input:focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 1px;
+}
+
+.software-table-scroll {
+    max-height: min(62vh, 560px);
+    min-height: 240px;
+    overflow: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+    overscroll-behavior: contain;
+}
+
+.software-table-scroll:focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+}
+
+.software-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 12px;
+}
+
+.software-table th,
+.software-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #edf0ee;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.software-table th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: #f8faf9;
+    color: var(--color-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.software-table th:first-child,
+.software-table td:first-child {
+    width: 42%;
+}
+
+.software-table th:nth-child(2),
+.software-table td:nth-child(2) {
+    width: 36%;
+}
+
+.software-table th:last-child,
+.software-table td:last-child {
+    width: 22%;
+}
+
+.software-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.software-table tbody tr:hover {
+    background: #fbfcfb;
+}
+
+.software-table td:first-child {
+    color: var(--color-ink);
+    font-weight: 650;
+}
+
+.software-state-row td {
+    height: 180px;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.software-state {
+    padding: 24px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+    background: var(--color-paper);
+    color: var(--color-muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.software-error {
+    border-color: #efc7c3;
+    background: #fff5f4;
+    color: #8d3933;
+}
+
+@media (min-width: 640px) {
+    .software-toolbar {
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+        align-items: end;
+    }
+
+    .software-table-scroll {
+        max-height: calc(100vh - 300px);
+    }
+}

@@ -29,7 +29,7 @@ def main() -> None:
     fields = [
         "name", "search_name", "publisher",
         "normalized_publisher", "version", "architecture", "language",
-        "registry_source", "registry_key", "product_code", "software_type", "type_rule"
+        "registry_source", "registry_key", "product_code"
     ]
 
     with output.open("w", newline="", encoding="utf-8-sig") as f:

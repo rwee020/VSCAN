@@ -1,4 +1,5 @@
 
+from copy import deepcopy
 import unittest
 
 from backend.app.inventory.normalizer import (
@@ -8,8 +9,8 @@ from backend.app.inventory.normalizer import (
     remove_architecture,
     remove_language,
     make_search_name,
+    normalize_inventory,
     normalize_record,
-    classify_software,
 )
 
 
@@ -194,12 +195,6 @@ class TestNormalizer(unittest.TestCase):
         )
         self.assertIsNone(result["language"])
         self.assertIsNone(result["architecture"])
-        self.assertEqual(result["software_type"], "應用程式")
-        self.assertEqual(result["type_rule"], "default_application")
-        
-        self.assertNotIn("software_type", record)
-        self.assertNotIn("type_rule", record)
-
         # 測試 Microsoft OneNote 語言處理
         record = {
             "name": "Microsoft OneNote - zh-tw",
@@ -211,6 +206,36 @@ class TestNormalizer(unittest.TestCase):
 
         self.assertEqual(result["search_name"], "microsoft onenote")
         self.assertEqual(result["language"], "zh-tw")
+
+    def test_normalize_inventory(self):
+        raw_json = {
+            "software": [
+                {
+                    "name": "NVIDIA App 11.0.4.526",
+                    "version": "11.0.4.526",
+                    "publisher": "NVIDIA Corporation",
+                },
+                {
+                    "name": "Microsoft OneNote - zh-tw",
+                    "version": "16.0.20625.20142",
+                    "publisher": "Microsoft Corporation",
+                },
+            ],
+        }
+        original = deepcopy(raw_json)
+
+        result = normalize_inventory(raw_json)
+
+        self.assertEqual(raw_json, original)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["search_name"], "nvidia app")
+        self.assertEqual(result[1]["search_name"], "microsoft onenote")
+        self.assertEqual(result[1]["language"], "zh-tw")
+
+    def test_normalize_empty_inventory(self):
+        raw_json = {"software": []}
+
+        self.assertEqual(normalize_inventory(raw_json), [])
 
     # 10. 測試移除架構標記
     def test_remove_architecture(self):
@@ -248,49 +273,5 @@ class TestNormalizer(unittest.TestCase):
                     remove_language(name),
                     (expected_name, expected_language)
                 )
-    
-
-    def test_classify_software(self):
-        cases = [
-            (
-                {"registry_key": "steam app 123", "normalized_publisher": None},
-                ("game", "steam_app_registry_key"),
-            ),
-            (
-                {"registry_key": "example", "normalized_publisher": None},
-                ("system_component", "missing_normalized_publisher"),
-            ),
-            (
-                {"registry_key": "example.SDB", "normalized_publisher": "microsoft"},
-                ("system_component", "sdb_registry_key"),
-            ),
-            (
-                {
-                    "search_name": "realtek audio driver",
-                    "normalized_publisher": "realtek",
-                },
-                ("driver", "driver_in_search_name"),
-            ),
-            (
-                {
-                    "search_name": "nvidia 圖形驅動程式",
-                    "normalized_publisher": "nvidia",
-                },
-                ("driver", "chinese_driver_in_search_name"),
-            ),
-            (
-                {
-                    "search_name": "google chrome",
-                    "normalized_publisher": "google",
-                },
-                ("application", "default_application"),
-            ),
-        ]
-
-        for row, expected in cases:
-            with self.subTest(row=row):
-                self.assertEqual(classify_software(row), expected)
-
-
 if __name__ == "__main__":
     unittest.main()

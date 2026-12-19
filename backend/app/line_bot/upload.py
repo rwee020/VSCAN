@@ -13,11 +13,13 @@ from linebot.v3.messaging import (
 from linebot.v3.webhooks import PostbackEvent
 from starlette.concurrency import run_in_threadpool
 
+from ..inventory.normalizer import normalize_inventory
 from ..services import (
     device_service,
     pending_upload_service,
     software_json_service,
     softwarelog_service,
+    software_service,
 )
 from . import client, member as member_bot, messages, webhook_guard
 
@@ -201,6 +203,7 @@ async def handle_postback(event: PostbackEvent):
         return
 
     message_id = parts[1]
+    log_id = None
     try:
         value = int(parts[2]) if len(parts) == 3 else None
     except ValueError:
@@ -293,14 +296,37 @@ async def handle_postback(event: PostbackEvent):
             raw_json=parsed_data,
             uploaded_at=upload_details.received_at,
         )
-        reply_text = (
-            f"設備：{device['name']}\n"
-            f"檔案：{upload_details.file_name}\n"
-            f"軟體總數：{len(parsed_data['software'])}\n"
-            f"上傳紀錄編號：{log_id}\n\n"
-            "JSON 格式驗證成功，原始資料已儲存至資料庫。\n"
-            "尚未進行軟體正規化及漏洞比對。"
+        normalization_started = time.perf_counter()
+        normalized_records = await run_in_threadpool(
+            normalize_inventory,
+            parsed_data,
         )
+        normalization_duration = time.perf_counter() - normalization_started
+        logger.info(
+            "Software normalization completed | Log ID=%d"
+            " | Input Count=%d | Output Count=%d"
+            " | Duration=%.3fs",
+            log_id,
+            len(parsed_data["software"]),
+            len(normalized_records),
+            normalization_duration,
+        )
+        software_count = await run_in_threadpool(
+            software_service.process_software_inventory,
+            log_id,
+            member["id"],
+            device["oid"],
+            normalized_records,
+        )
+        if software_count is None:
+            reply_text = "此軟體清單已處理完成"
+        else:
+            reply_text = (
+                "軟體清單處理完成。\n"
+                f"設備：{device['name']}\n"
+                f"正規化筆數：{len(normalized_records)} 筆\n"
+                f"軟體數量：{software_count} 筆"
+            )
     except client.LineFileDownloadTemporaryError:
         cleanup_action = "release"
         reply_text = "目前無法下載檔案，請稍後重試；若待處理檔案已逾期，請重新上傳。"
@@ -314,6 +340,8 @@ async def handle_postback(event: PostbackEvent):
     except softwarelog_service.SoftwareLogDatabaseError:
         reply_text = "目前無法儲存上傳資料，請重新上傳檔案或稍後再試。"
     except softwarelog_service.SoftwareLogUnexpectedError:
+        reply_text = "目前無法處理此檔案，請稍後再試。"
+    except software_service.SoftwareInventoryError:
         reply_text = "目前無法處理此檔案，請稍後再試。"
     except (
         client.LineFileNotFoundError,
@@ -337,6 +365,14 @@ async def handle_postback(event: PostbackEvent):
         else:
             reply_text = "LINE 無法提供此檔案，請重新上傳。"
     except Exception as error:
+        if log_id is not None:
+            await run_in_threadpool(
+                software_service.mark_softwarelog_failed,
+                log_id,
+                member["id"],
+                device["oid"],
+                "normalizer_or_processing_failure",
+            )
         logger.error(
             "Unexpected error while processing uploaded JSON (%s)\n%s",
             type(error).__name__,

@@ -6,13 +6,10 @@
 from __future__ import annotations
 
 import re
-import json
 import unicodedata
-from pathlib import Path
 from collections.abc import Mapping
 from typing import Any
 
-_RULES_PATH = Path(__file__).with_name("software_type_rules.json")
 
 # 只移除廠商名稱尾端的法律形式後綴；不要用在軟體名稱上。
 _LEGAL_SUFFIXES = frozenset({
@@ -155,36 +152,6 @@ def remove_language(name: str | None) -> tuple[str | None, str | None]:
 
     return cleaned_name, language
 
-def classify_software(row) -> tuple[str, str]:
-    """根據 JSON 規則分類，不修改原始資料。"""
-
-    with _RULES_PATH.open("r", encoding="utf-8") as file:
-        config = json.load(file)
-
-    for rule in config["rules"]:
-        field_value = row.get(rule["field"])
-        text = "" if field_value is None else str(field_value).strip().casefold()
-
-        operator = rule["operator"]
-        expected = str(rule.get("value", "")).casefold()
-
-        if operator == "is_empty":
-            matched = not text
-        elif operator == "starts_with":
-            matched = text.startswith(expected)
-        elif operator == "ends_with":
-            matched = text.endswith(expected)
-        elif operator == "contains":
-            matched = expected in text
-        else:
-            raise ValueError(f"不支援的分類規則：{operator}")
-
-        if matched:
-            return rule["software_type"], rule["name"]
-
-    default = config["default"]
-    return default["software_type"], default["name"]
-
 
 
 def normalize_name(name: str | None) -> str | None:
@@ -242,9 +209,14 @@ def normalize_record(record: Mapping[str, Any]) -> dict[str, Any]:
         "normalized_publisher": normalize_publisher(record.get("publisher")),
     }
 
-    software_type, type_rule = classify_software(result)
-
-    result["software_type"] = software_type
-    result["type_rule"] = type_rule
-
     return result
+
+
+def normalize_inventory(
+    raw_json: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    """正規化完整 software 陣列，不修改原始 JSON。"""
+    return [
+        normalize_record(record)
+        for record in raw_json["software"]
+    ]
