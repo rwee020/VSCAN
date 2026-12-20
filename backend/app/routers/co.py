@@ -5,7 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from ..auth import get_current_user
 from ..database import connect_db
-from .subclass import _can_access_class
+from ..services.class_service import (
+    DeviceAccessDeniedError,
+    DeviceClassRelationshipError,
+    can_access_class,
+    resolve_accessible_device,
+)
 
 
 router = APIRouter()
@@ -36,53 +41,28 @@ def get_co(
                         detail="Class type is not supported",
                     )
 
-                if not _can_access_class(cursor, member["id"], cid):
+                if not can_access_class(cursor, member["id"], cid):
                     raise HTTPException(
                         status_code=403,
                         detail="Class access denied",
                     )
 
-                cursor.execute(
-                    """
-                    SELECT
-                        parent.cid,
-                        co.oid
-                    FROM public.inheritance AS edge
-                    JOIN public.class AS parent
-                        ON parent.cid = edge.pcid
-                    JOIN public.co AS co
-                        ON co.cid = parent.cid
-                    JOIN public.object AS device_object
-                        ON device_object.oid = co.oid
-                    JOIN public.device AS device_row
-                        ON device_row.oid = co.oid
-                    WHERE edge.ccid = %s
-                        AND device_object.object_type = 'device'
-                    """,
-                    (cid,),
-                )
-                device_rows = cursor.fetchall()
-                if len(device_rows) != 1:
+                try:
+                    device_oid = resolve_accessible_device(
+                        cursor,
+                        member["id"],
+                        cid,
+                    )
+                except DeviceClassRelationshipError as error:
                     raise HTTPException(
                         status_code=503,
                         detail="Device class or object relationship is missing or ambiguous",
-                    )
-
-                device_oid = device_rows[0][1]
-                cursor.execute(
-                    """
-                    SELECT 1
-                    FROM public.orel
-                    WHERE source_oid = %s
-                        AND target_oid = %s
-                    """,
-                    (member["id"], device_oid),
-                )
-                if cursor.fetchone() is None:
+                    ) from error
+                except DeviceAccessDeniedError as error:
                     raise HTTPException(
                         status_code=403,
                         detail="Device access denied",
-                    )
+                    ) from error
 
                 cursor.execute(
                     """

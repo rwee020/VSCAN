@@ -12,6 +12,30 @@ from ..database import connect_db
 logger = logging.getLogger(__name__)
 
 
+def fetch_softwarelogs(cursor: Any, device_oid: int) -> list[tuple[Any, ...]]:
+    cursor.execute(
+        """
+        SELECT
+            log_id,
+            device_oid,
+            device_name,
+            uploadby,
+            uploader_name,
+            file_name,
+            file_size,
+            software_count,
+            status,
+            uploaded_at,
+            processed_at
+        FROM public.vd_softwarelog
+        WHERE device_oid = %s
+        ORDER BY uploaded_at DESC, log_id DESC
+        """,
+        (device_oid,),
+    )
+    return cursor.fetchall()
+
+
 def _safe_traceback(error: Exception) -> str:
     frames = []
     current = error

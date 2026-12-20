@@ -1,0 +1,199 @@
+.upload-page {
+    display: grid;
+    min-width: 0;
+    gap: 22px;
+}
+
+.upload-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.upload-summary-card {
+    display: grid;
+    min-width: 0;
+    min-height: 110px;
+    align-content: start;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+}
+
+.upload-summary-label {
+    color: var(--color-muted);
+    font-size: 11px;
+}
+
+.upload-summary-value {
+    color: var(--color-ink);
+    font-size: 20px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.upload-summary-detail {
+    color: var(--color-muted);
+    font-size: 10px;
+}
+
+.upload-history {
+    min-width: 0;
+}
+
+.upload-history-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+}
+
+.upload-table-scroll {
+    max-height: min(62vh, 560px);
+    min-height: 240px;
+    overflow: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+    overscroll-behavior: contain;
+}
+
+.upload-table-scroll:focus-visible {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+}
+
+.upload-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 12px;
+}
+
+.upload-table th,
+.upload-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #edf0ee;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.upload-table th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: #f8faf9;
+    color: var(--color-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.upload-table th:first-child,
+.upload-table td:first-child {
+    width: 25%;
+}
+
+.upload-table th:nth-child(2),
+.upload-table td:nth-child(2) {
+    width: 27%;
+}
+
+.upload-table th:nth-child(3),
+.upload-table td:nth-child(3) {
+    width: 19%;
+}
+
+.upload-table th:nth-child(4),
+.upload-table td:nth-child(4) {
+    width: 13%;
+}
+
+.upload-table th:last-child,
+.upload-table td:last-child {
+    width: 16%;
+}
+
+.upload-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.upload-table tbody tr:hover {
+    background: #fbfcfb;
+}
+
+.upload-file-name {
+    color: var(--color-ink);
+    font-weight: 650;
+}
+
+.upload-status {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    padding: 5px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.upload-status-processing {
+    background: var(--color-amber-soft);
+    color: var(--color-amber);
+}
+
+.upload-status-completed {
+    background: var(--color-green-soft);
+    color: var(--color-green);
+}
+
+.upload-status-failed {
+    background: var(--color-red-soft);
+    color: var(--color-red);
+}
+
+.upload-status-unknown {
+    background: #eef1ef;
+    color: var(--color-muted);
+}
+
+.upload-state-row td {
+    height: 180px;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.upload-state {
+    padding: 24px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+    background: var(--color-paper);
+    color: var(--color-muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.upload-error {
+    border-color: #efc7c3;
+    background: #fff5f4;
+    color: #8d3933;
+}
+
+@media (min-width: 640px) {
+    .upload-summary {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .upload-summary-card {
+        min-height: 126px;
+        padding: 16px;
+    }
+
+    .upload-table-scroll {
+        max-height: calc(100vh - 340px);
+    }
+}

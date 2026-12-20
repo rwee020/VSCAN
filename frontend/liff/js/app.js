@@ -2,6 +2,7 @@ import { apiFetch, initializeLiff, recoverInvalidAppToken } from "./liff.js";
 import { initializeSidebar } from "./sidebar.js";
 import { renderDashboard } from "./dashboard.js";
 import { renderSoftware } from "./software.js";
+import { renderUpload } from "./upload.js";
 
 const pageTitle = document.getElementById("page-title");
 const pageContent = document.getElementById("page-content");
@@ -19,6 +20,16 @@ async function renderPage(item) {
     }
     if (item.pageType === "software") {
         await renderSoftware(
+            pageContent,
+            item,
+            apiFetch,
+            recoverInvalidAppToken,
+            () => requestId === pageRequestId,
+        );
+        return;
+    }
+    if (item.pageType === "upload") {
+        await renderUpload(
             pageContent,
             item,
             apiFetch,
