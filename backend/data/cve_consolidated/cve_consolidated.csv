@@ -1,0 +1,90 @@
+﻿cve_id,source_container,identity_source,part,vendor,product,package_name,version_kind,version_start,start_inclusive,version_end,end_inclusive,version_status,version_interpretation,version_type,default_status
+CVE-2023-20593,cna,affected,,amd,ryzentm 3000 series desktop processors “matisse” am4,AGESA,unresolved,various,True,,,affected,,,affected
+CVE-2023-20593,cna,affected,,amd,amd ryzentm 4000 series desktop processors with radeontm graphics “renoir” am4,AGESA,unresolved,various,True,,,affected,,,affected
+CVE-2023-20593,cna,affected,,amd,3rd gen amd ryzentm threadrippertm processors “castle peak” hedt,AGESA,unresolved,various,True,,,affected,,,affected
+CVE-2023-20593,cna,affected,,amd,ryzentm threadrippertm pro processors “castle peak” ws sp3,AGESA,unresolved,various,True,,,affected,,,affected
+CVE-2023-20593,cna,affected,,amd,ryzentm 5000 series mobile processors with radeontm graphics “lucienne”,AGESA,unresolved,various,True,,,affected,,,affected
+CVE-2023-20593,cna,affected,,amd,ryzentm 4000 series mobile processors with radeontm graphics “renoir”,AGESA,unresolved,various,True,,,affected,,,affected
+CVE-2023-20593,cna,affected,,amd,ryzentm 7020 series processors “mendocino” ft6,AGESA,unresolved,various,True,,,affected,,,affected
+CVE-2023-20593,cna,affected,,amd,2nd gen amd epyctm processors,µcode / AGESA™ firmware,unresolved,various,True,,,affected,,,affected
+CVE-2023-46805,cna,affected,,ivanti,ics,,exact,9.1R18,True,9.1R18,True,affected,,semver,unaffected
+CVE-2023-46805,cna,affected,,ivanti,ics,,exact,22.6R2,True,22.6R2,True,affected,,semver,unaffected
+CVE-2023-46805,cna,affected,,ivanti,ips,,exact,9.1R18,True,9.1R18,True,affected,,semver,unaffected
+CVE-2023-46805,cna,affected,,ivanti,ips,,exact,22.6R1,True,22.6R1,True,affected,,semver,unaffected
+CVE-2023-4863,cna,affected,,google,chrome,,range,,,116.0.5845.187,False,affected,inferred_upper_bound,custom,
+CVE-2023-4863,cna,affected,,google,libwebp,,range,,,1.3.2,False,affected,inferred_upper_bound,custom,
+CVE-2024-0519,adp[0],cpe,a,google,chrome,,range,0,True,120.0.6099.224,False,affected,,custom,unknown
+CVE-2024-0519,cna,affected,,google,chrome,,range,,,120.0.6099.224,False,affected,inferred_upper_bound,custom,
+CVE-2024-1086,adp[0],cpe,o,linux,linux_kernel,,range,3.15,True,6.8,False,affected,,custom,unknown
+CVE-2024-1086,cna,affected,,linux,linux_kernel,kernel,range,3.15,True,6.8,False,affected,,custom,unaffected
+CVE-2024-21413,cna,cpe,a,microsoft,office,,unresolved,19.0.0,True,https://aka.ms/OfficeSecurityReleases,False,affected,,,
+CVE-2024-21413,cna,cpe,a,microsoft,office,,range,16.0.0,True,16.0.5435.1001,False,affected,,,
+CVE-2024-21413,cna,cpe,a,microsoft,365_apps,,unresolved,16.0.1,True,https://aka.ms/OfficeSecurityReleases,False,affected,,,
+CVE-2024-21413,cna,cpe,a,microsoft,office_long_term_servicing_channel,,unresolved,16.0.1,True,https://aka.ms/OfficeSecurityReleases,False,affected,,,
+CVE-2024-21413,cna,affected,,microsoft,microsoft 365 apps for enterprise,,unresolved,16.0.1,True,https://aka.ms/OfficeSecurityReleases,False,affected,,custom,
+CVE-2024-21413,cna,affected,,microsoft,microsoft office 2016,,range,16.0.0,True,16.0.5435.1001,False,affected,,custom,
+CVE-2024-21413,cna,affected,,microsoft,microsoft office 2019,,unresolved,19.0.0,True,https://aka.ms/OfficeSecurityReleases,False,affected,,custom,
+CVE-2024-21413,cna,affected,,microsoft,microsoft office ltsc 2021,,unresolved,16.0.1,True,https://aka.ms/OfficeSecurityReleases,False,affected,,custom,
+CVE-2024-3094,cna,cpe,o,redhat,enterprise_linux,xz,,,,,,,,,unaffected
+CVE-2024-3094,cna,cpe,o,redhat,enterprise_linux,xz,,,,,,,,,unaffected
+CVE-2024-3094,cna,cpe,o,redhat,enterprise_linux,xz,,,,,,,,,unaffected
+CVE-2024-3094,cna,cpe,o,redhat,rhel_els,xz,,,,,,,,,unaffected
+CVE-2024-3094,cna,cpe,o,redhat,rhel_els,xz,,,,,,,,,unaffected
+CVE-2024-3094,cna,cpe,a,redhat,jboss_enterprise_application_platform,xz,,,,,,,,,unaffected
+CVE-2024-3094,cna,affected,,,,xz,exact,5.6.0,True,5.6.0,True,affected,,,unaffected
+CVE-2024-3094,cna,affected,,,,xz,exact,5.6.1,True,5.6.1,True,affected,,,unaffected
+CVE-2024-3400,adp[0],cpe,o,paloaltonetworks,pan-os,,range,10.2.0,True,10.2.9-h1,False,affected,,custom,unknown
+CVE-2024-3400,adp[0],cpe,o,paloaltonetworks,pan-os,,range,11.0.0,True,11.0.4-h1,False,affected,,custom,unknown
+CVE-2024-3400,adp[0],cpe,o,paloaltonetworks,pan-os,,range,11.1.0,True,11.1.2-h3,False,affected,,custom,unknown
+CVE-2024-3400,cna,affected,,paloaltonetworks,pan-os,,exact,9.0.0,True,9.0.0,True,unaffected,,,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,pan-os,,exact,9.1.0,True,9.1.0,True,unaffected,,,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,pan-os,,exact,10.0.0,True,10.0.0,True,unaffected,,,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,pan-os,,exact,10.1.0,True,10.1.0,True,unaffected,,,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,pan-os,,range,10.2.0,True,10.2.9-h1,False,affected,,custom,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,pan-os,,range,11.0.0,True,11.0.4-h1,False,affected,,custom,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,pan-os,,range,11.1.0,True,11.1.2-h3,False,affected,,custom,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,cloud ngfw,,all,,,,,unaffected,,,unaffected
+CVE-2024-3400,cna,affected,,paloaltonetworks,prisma access,,all,,,,,unaffected,,,unaffected
+CVE-2024-6387,cna; cna,cpe,a,redhat,enterprise_linux,openssh,range,0:8.7p1-38.el9_4.1,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna; cna,cpe,o,redhat,enterprise_linux,openssh,range,0:8.7p1-38.el9_4.1,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,o,redhat,enterprise_linux,openssh,,,,,,,,,unaffected
+CVE-2024-6387,cna,cpe,o,redhat,enterprise_linux,openssh,,,,,,,,,unaffected
+CVE-2024-6387,cna,cpe,a,redhat,rhel_e4s,openssh,range,0:8.7p1-12.el9_0.1,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,o,redhat,rhel_e4s,openssh,range,0:8.7p1-12.el9_0.1,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,rhel_eus,openssh,range,0:8.7p1-30.el9_2.4,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,o,redhat,rhel_eus,openssh,range,0:8.7p1-30.el9_2.4,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-9,range,413.92.202407091321-0,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-9,range,413.92.202407091321-0,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-9,range,414.92.202407091253-0,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-9,range,414.92.202407091253-0,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-9,range,415.92.202407091355-0,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-9,range,415.92.202407091355-0,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-9,range,416.94.202407081958-0,True,,,unaffected,,rpm,affected
+CVE-2024-6387,cna,cpe,a,redhat,openshift,openshift/ose-rhel-coreos-8,,,,,,,,,affected
+CVE-2024-6387,cna,cpe,a,redhat,ceph_storage,openssh,,,,,,,,,unaffected
+CVE-2024-6387,cna,cpe,a,redhat,ceph_storage,openssh,,,,,,,,,unaffected
+CVE-2024-6387,cna,cpe,a,redhat,ceph_storage,openssh,,,,,,,,,unaffected
+CVE-2024-6387,cna,cpe,o,redhat,rhel_els,openssh,,,,,,,,,unaffected
+CVE-2024-6387,cna,cpe,o,redhat,rhel_els,openssh,,,,,,,,,unaffected
+CVE-2024-6387,cna,affected,,,,OpenSSH,range,8.5p1,True,9.7p1,True,affected,,custom,unaffected
+CVE-2024-6387,adp[2],affected,,siemens,industrial edge management os (iem-os),,range,0,True,,,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,simatic s7-1500 cpu 1518-4 pn/dp mfp,,range,V3.1.5,True,,,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,simatic s7-1500 cpu 1518-4 pn/dp mfp,,range,V3.1.5,True,,,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,simatic s7-1500 cpu 1518f-4 pn/dp mfp,,range,V3.1.5,True,,,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,simatic s7-1500 cpu 1518f-4 pn/dp mfp,,range,V3.1.5,True,,,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,sinamics iiot module,,range,0,True,V1.0 HF1,False,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,sinema remote connect server,,range,0,True,V3.2 SP2,False,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,sinumerik one,,range,0,True,V6.24,False,affected,,custom,unknown
+CVE-2024-6387,adp[2],affected,,siemens,siplus s7-1500 cpu 1518-4 pn/dp mfp,,range,V3.1.5,True,,,affected,,custom,unknown
+CVE-2024-7592,adp[0],cpe,a,python,cpython,,range,0,True,3.8.20,False,affected,,python,unaffected
+CVE-2024-7592,adp[0],cpe,a,python,cpython,,range,3.9.0,True,3.9.20,False,affected,,python,unaffected
+CVE-2024-7592,adp[0],cpe,a,python,cpython,,range,3.10.0,True,3.10.15,False,affected,,python,unaffected
+CVE-2024-7592,adp[0],cpe,a,python,cpython,,range,3.11.0,True,3.11.10,False,affected,,python,unaffected
+CVE-2024-7592,adp[0],cpe,a,python,cpython,,range,3.12.0,True,3.12.6,False,affected,,python,unaffected
+CVE-2024-7592,adp[0],cpe,a,python,cpython,,range,3.13.0a1,True,3.13.0rc2,False,affected,,python,unaffected
+CVE-2024-7592,cna,affected,,python,cpython,,range,0,True,3.8.20,False,affected,,python,unaffected
+CVE-2024-7592,cna,affected,,python,cpython,,range,3.9.0,True,3.9.20,False,affected,,python,unaffected
+CVE-2024-7592,cna,affected,,python,cpython,,range,3.10.0,True,3.10.15,False,affected,,python,unaffected
+CVE-2024-7592,cna,affected,,python,cpython,,range,3.11.0,True,3.11.10,False,affected,,python,unaffected
+CVE-2024-7592,cna,affected,,python,cpython,,range,3.12.0,True,3.12.6,False,affected,,python,unaffected
+CVE-2024-7592,cna,affected,,python,cpython,,range,3.13.0a1,True,3.13.0rc2,False,affected,,python,unaffected

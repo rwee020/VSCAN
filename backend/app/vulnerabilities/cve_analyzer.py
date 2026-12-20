@@ -6,7 +6,6 @@ import csv
 import json
 import re
 from collections import Counter
-from itertools import chain
 from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import unquote
@@ -24,7 +23,7 @@ VERSION_FIELDS = (
     'version_status', 'version_type', 'version_source', 'changes',
 )
 CSV_FIELDS = (
-    'cve_id', 'analysis_status', 'cpe_source_type', 'cpe_raw', 'cpe_format',
+    'cve_id', 'cpe_source_type', 'cpe_raw', 'cpe_format',
     'parse_status', 'parse_error', *IDENTITY_FIELDS, 'identity_source', 'cpe_version', 'cpe_update',
     *CONSTRAINT_FIELDS[2:], 'vulnerable', 'condition_index', 'version_index', *VERSION_FIELDS,
     'default_status', 'package_name', 'collection_url', 'platforms', 'configurations',
@@ -271,7 +270,6 @@ def _condition(raw: Any, source: dict, vulnerability: dict, **original: Any) -> 
             'versions': [_applicability_version(match, cpe['version'])],
         }
     return {
-        'analysis_status': 'analyzed' if cpe['parse_status'] == 'parsed' else 'pending_invalid_cpe',
         'cpe_raw': raw,
         'cpe_format': cpe['format'],
         'parse_status': cpe['parse_status'],
@@ -343,7 +341,7 @@ def analyze_cve_record(data: Mapping[str, Any], record_index: int = 0) -> dict[s
         raise ValueError('Missing or invalid cveMetadata.cveId')
 
     evidence, pending, applicability, source_conditions = [], [], [], []
-    products_with_cpe = 0
+    products_with_cpe, products_without_cpe = 0, 0
     for source, container in _container_items(data):
         provider = (container.get('providerMetadata') or {}).get('shortName')
         base_path = f'containers.{source}'
@@ -385,7 +383,7 @@ def analyze_cve_record(data: Mapping[str, Any], record_index: int = 0) -> dict[s
                     vulnerability, affected=item,
                 ))
                 direct[0].update(
-                    analysis_status='pending_invalid_cpe', parse_status='unparsed',
+                    parse_status='unparsed',
                     parse_error='expected cpes array', product_identity=dict.fromkeys(IDENTITY_FIELDS),
                     product_constraints=dict.fromkeys(CONSTRAINT_FIELDS),
                 )
@@ -400,81 +398,72 @@ def analyze_cve_record(data: Mapping[str, Any], record_index: int = 0) -> dict[s
             products_with_cpe += bool(direct)
             if not any(condition['parse_status'] == 'parsed' for condition in direct):
                 pending.append({
-                    'analysis_status': 'pending_invalid_cpe' if direct else 'pending_no_cpe',
                     'product_identity': _affected_identity(item), 'identity_source': 'affected',
                     'affected': item, 'vulnerability_conditions': vulnerability,
                     'sources': [{**affected_source, 'json_path': affected_path}],
                 })
+                products_without_cpe += not direct
 
-    if evidence:
-        for product in pending:
-            if product['analysis_status'] == 'pending_no_cpe':
-                product['analysis_status'] = 'pending_cpe_association'
     families, unassigned = _group_conditions(evidence)
+    products = []
+    for family in families:
+        for condition in family['conditions']:
+            condition['product_identity'] = condition.get(
+                'product_identity', family['product_identity'],
+            )
+            condition['identity_source'] = family['identity_source']
+            products.append(condition)
+    products.extend(unassigned)
+    products.extend(pending)
     return {
         'cve_id': cve_id, 'cveMetadata': meta, 'input_record_index': record_index,
         'source_conditions': source_conditions, 'cpe_applicability': applicability,
-        'product_families': families, 'unassigned_conditions': unassigned,
-        'products_without_cpe': pending, 'products_with_cpe': products_with_cpe,
-        'products_without_direct_cpe': sum(
-            product['analysis_status'] != 'pending_invalid_cpe' for product in pending
-        ),
+        'products': products, 'products_with_cpe': products_with_cpe,
+        'products_without_direct_cpe': products_without_cpe,
         'cpe_count': len(evidence),
     }
 
 
 def _conditions(entry: Mapping[str, Any]):
-    for family in entry['product_families']:
-        for condition in family['conditions']:
-            identity = condition.get('product_identity', family['product_identity'])
-            yield identity, family['identity_source'], condition
-    for condition in entry['unassigned_conditions']:
-        yield condition['product_identity'], condition['identity_source'], condition
+    for product in entry['products']:
+        if 'product_constraints' in product:
+            yield product['product_identity'], product['identity_source'], product
 
 
 def analyze_records(records: list[dict[str, Any]]) -> dict[str, Any]:
     if not isinstance(records, list):
         raise ValueError('Expected a JSON array from cve_extractor.py')
 
-    with_cpe, without_cpe = [], []
+    cves = []
     counts = Counter(dict.fromkeys((
         'products_with_cpe', 'products_without_cpe', 'cna_cpe', 'adp_cpe',
         'direct_cpe', 'applicability_cpe', 'parsed_cpe', 'unparsed_cpe',
         'raw_cpe_evidence', 'merged_duplicate_conditions', 'retained_conditions',
     ), 0))
     parts = Counter(dict.fromkeys(('a', 'o', 'h', 'unknown'), 0))
-    statuses = Counter(dict.fromkeys((
-        'pending_no_cpe', 'pending_cpe_association', 'pending_invalid_cpe',
-    ), 0))
     family_keys = set()
     raw_strings = set()
     by_cve_cpe = {}
-    cves, cves_with_cpe = set(), set()
+    cve_ids, cves_with_cpe = set(), set()
+    pending_count = 0
 
     for index, data in enumerate(records):
         if not isinstance(data, dict):
             raise ValueError('Each CVE must be an object')
         result = analyze_cve_record(data, index)
         cve_id = result['cve_id']
-        cves.add(cve_id)
-        pending = result.pop('products_without_cpe')
-        statuses.update(product['analysis_status'] for product in pending)
+        cve_ids.add(cve_id)
+        products = result['products']
+        pending = [product for product in products
+                   if 'product_constraints' not in product]
+        pending_count += len(pending)
         counts['products_with_cpe'] += result.pop('products_with_cpe')
         counts['products_without_cpe'] += result.pop('products_without_direct_cpe')
 
         has_cpe = bool(result.pop('cpe_count'))
         if has_cpe:
-            with_cpe.append(result)
             cves_with_cpe.add(cve_id)
-        if pending or not has_cpe:
-            unresolved = {
-                'cve_id': cve_id, 'cveMetadata': result['cveMetadata'],
-                'input_record_index': index, 'products': pending,
-            }
-            if not has_cpe:
-                for field in ('source_conditions', 'cpe_applicability'):
-                    unresolved[field] = result[field]
-            without_cpe.append(unresolved)
+        cves.append(result)
 
         for identity, _, condition in _conditions(result):
             family = _family_key(identity)
@@ -504,16 +493,15 @@ def analyze_records(records: list[dict[str, Any]]) -> dict[str, Any]:
 
     return {
         'summary': {
-            'cves': len(cves), 'cves_with_cpe': len(cves_with_cpe),
-            'cves_without_cpe': len(cves - cves_with_cpe),
+            'cves': len(cve_ids), 'cves_with_cpe': len(cves_with_cpe),
+            'cves_without_cpe': len(cve_ids - cves_with_cpe),
             'products': counts['products_with_cpe'] + counts['products_without_cpe'],
-            'products_without_usable_direct_cpe': sum(statuses.values()),
+            'products_without_usable_direct_cpe': pending_count,
             **counts, 'cpe_parts': dict(parts), 'product_families': len(family_keys),
             'unique_cve_cpe_pairs': len(by_cve_cpe), 'unique_cpe_strings': len(raw_strings),
-            'duplicate_evidence': duplicate_evidence, 'pending_products': dict(statuses),
+            'duplicate_evidence': duplicate_evidence,
         },
-        'with_cpe': with_cpe,
-        'without_cpe': without_cpe,
+        'cves': cves,
     }
 
 
@@ -550,12 +538,9 @@ def write_reports(result: Mapping[str, Any], json_path: Path, csv_path: Path) ->
     with csv_path.open('w', encoding='utf-8-sig', newline='') as file:
         writer = csv.DictWriter(file, fieldnames=CSV_FIELDS)
         writer.writeheader()
-        conditions = chain(
-            ((entry['cve_id'], condition, identity, identity_source)
-             for entry in result['with_cpe']
-             for identity, identity_source, condition in _conditions(entry)),
-            ((entry['cve_id'], product, product['product_identity'], product['identity_source'])
-             for entry in result['without_cpe'] for product in entry['products']),
+        conditions = (
+            (entry['cve_id'], product, product['product_identity'], product['identity_source'])
+            for entry in result['cves'] for product in entry['products']
         )
         for index, (cve_id, record, identity, identity_source) in enumerate(conditions):
             writer.writerows(_csv_rows(cve_id, record, identity, identity_source, index))
