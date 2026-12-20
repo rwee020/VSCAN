@@ -20,10 +20,17 @@ def cve(number, cna=None, adp=None):
 
 
 def conditions(output):
-    for entry in output['with_cpe']:
-        for family in entry['product_families']:
-            yield from family['conditions']
-        yield from entry['unassigned_conditions']
+    for entry in output['cves']:
+        for product in entry['products']:
+            if 'product_constraints' in product:
+                yield product
+
+
+def pending_products(output):
+    for entry in output['cves']:
+        for product in entry['products']:
+            if 'product_constraints' not in product:
+                yield product
 
 
 class AnalyzerTests(unittest.TestCase):
@@ -71,16 +78,24 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(records, before)
         self.assertEqual(output['summary']['products_with_cpe'], 1)
         self.assertEqual(output['summary']['products_without_cpe'], 3)
-        self.assertEqual(len(output['with_cpe']), 1)
-        family, = output['with_cpe'][0]['product_families']
-        self.assertEqual(family['product_identity'], {'part': 'a', 'vendor': 'google', 'product': 'chrome'})
-        self.assertEqual(family['identity_source'], 'cpe')
-        direct, = family['conditions']
+        self.assertEqual(len(output['cves']), 2)
+        self.assertEqual(len({entry['cve_id'] for entry in output['cves']}), 2)
+        self.assertNotIn('with_cpe', output)
+        self.assertNotIn('without_cpe', output)
+        self.assertTrue(all(set(entry) == {
+            'cve_id', 'cveMetadata', 'input_record_index', 'source_conditions',
+            'cpe_applicability', 'products',
+        } for entry in output['cves']))
+        direct, = conditions(output)
+        self.assertEqual(direct['product_identity'], {'part': 'a', 'vendor': 'google', 'product': 'chrome'})
+        self.assertEqual(direct['identity_source'], 'cpe')
         self.assertEqual(direct['affected'], {**chrome, 'cpes': [CHROME]})
-        self.assertNotIn('product_identity', direct)
-        mixed, absent = (entry['products'] for entry in output['without_cpe'])
+        mixed = [product for product in output['cves'][0]['products']
+                 if 'product_constraints' not in product]
+        absent = [product for product in output['cves'][1]['products']
+                  if 'product_constraints' not in product]
         self.assertEqual([item['affected'] for item in mixed], [chrome, xz])
-        self.assertEqual({item['analysis_status'] for item in mixed}, {'pending_cpe_association'})
+        self.assertTrue(all('analysis_status' not in item for item in mixed + absent))
         self.assertEqual(mixed[0]['product_identity'], {'part': None, 'vendor': 'Google', 'product': 'Chrome'})
         self.assertEqual(mixed[1]['product_identity'], dict.fromkeys(('part', 'vendor', 'product')))
         self.assertEqual(mixed[1]['vulnerability_conditions'], {
@@ -94,7 +109,6 @@ class AnalyzerTests(unittest.TestCase):
         })
         self.assertEqual(mixed[1]['sources'][0]['json_path'], 'containers.adp[0].affected[0]')
         self.assertEqual(absent[0]['affected'], ics)
-        self.assertEqual(absent[0]['analysis_status'], 'pending_no_cpe')
         self.assertEqual(absent[0]['product_identity'], {'part': None, **ics})
         self.assertTrue(all(product['identity_source'] == 'affected' for product in mixed + absent))
 
@@ -108,10 +122,11 @@ class AnalyzerTests(unittest.TestCase):
         data = cve(3, {'affected': [{'product': 'app', 'versions': [{'version': '1'}]}],
                        'cpeApplicability': expression})
         output = analyze_records([data])
-        entry = output['with_cpe'][0]
-        family, = entry['product_families']
-        self.assertEqual(family['product_identity'], {'part': 'o', 'vendor': 'redhat', 'product': 'enterprise_linux'})
-        self.assertEqual(family['identity_source'], 'cpe')
+        entry = output['cves'][0]
+        condition = next(conditions(output))
+        self.assertEqual(condition['product_identity'],
+                         {'part': 'o', 'vendor': 'redhat', 'product': 'enterprise_linux'})
+        self.assertEqual(condition['identity_source'], 'cpe')
         self.assertEqual(entry['cpe_applicability'][0]['expression'], expression)
         first, second = conditions(output)
         for condition in (first, second):
@@ -128,9 +143,7 @@ class AnalyzerTests(unittest.TestCase):
             self.assertNotIn('affected', condition)
             self.assertTrue(condition['duplicate_candidate'])
         self.assertNotEqual(first['sources'][0]['json_path'], second['sources'][0]['json_path'])
-        self.assertEqual(output['without_cpe'][0]['products'][0]['analysis_status'],
-                         'pending_cpe_association')
-        self.assertEqual(output['without_cpe'][0]['products'][0]['product_identity'],
+        self.assertEqual(output['cves'][0]['products'][-1]['product_identity'],
                          {'part': None, 'vendor': None, 'product': 'app'})
 
     def test_all_four_evidence_locations(self):
@@ -213,7 +226,7 @@ class AnalyzerTests(unittest.TestCase):
         ]
         product = {'versions': [record for record, _ in cases]}
         output = analyze_records([cve(1, {'affected': [product, {'cpes': [RHEL]}]})])
-        pending, = output['without_cpe'][0]['products']
+        pending, = pending_products(output)
         self.assertEqual(pending['affected'], product)
         versions = pending['vulnerability_conditions']['versions']
         self.assertEqual(len(versions), len(cases))
@@ -274,10 +287,12 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(output['summary']['unique_cve_cpe_pairs'], 4)
         self.assertEqual(output['summary']['unique_cpe_strings'], 3)
         self.assertEqual(output['summary']['merged_duplicate_conditions'], 0)
-        self.assertEqual([entry['cve_id'] for entry in output['with_cpe']], ['CVE-2024-0001', 'CVE-2024-0002'])
-        family, = output['with_cpe'][0]['product_families']
-        self.assertEqual(family['product_identity'], {'part': 'o', 'vendor': 'redhat', 'product': 'enterprise_linux'})
-        self.assertEqual([condition['product_constraints']['update'] for condition in family['conditions']],
+        self.assertEqual([entry['cve_id'] for entry in output['cves']], ['CVE-2024-0001', 'CVE-2024-0002'])
+        first_conditions = [product for product in output['cves'][0]['products']
+                            if 'product_constraints' in product]
+        self.assertEqual(first_conditions[0]['product_identity'],
+                         {'part': 'o', 'vendor': 'redhat', 'product': 'enterprise_linux'})
+        self.assertEqual([condition['product_constraints']['update'] for condition in first_conditions],
                          ['*', '-', '*'])
 
     def test_unknown_identities_and_invalid_evidence_are_preserved(self):
@@ -288,29 +303,34 @@ class AnalyzerTests(unittest.TestCase):
             {'cpes': ['bad', None], 'vendor': 'Original Vendor'},
             {'cpes': None}, {'cpes': []}, {'cpes': CHROME},
         ], 'cpeApplicability': [{'cpeMatch': [{'criteria': None}]}]})])
-        entry = output['with_cpe'][0]
-        self.assertEqual(entry['product_families'][0]['product_identity']['product'], r'\*')
+        entry = output['cves'][0]
+        condition_list = list(conditions(output))
+        self.assertEqual(condition_list[0]['product_identity']['product'], r'\*')
         self.assertEqual(output['summary']['product_families'], 1)
         self.assertEqual(output['summary']['unparsed_cpe'], 5)
-        merged, = (c for c in entry['unassigned_conditions'] if c['cpe_raw'] == wildcard)
+        self.assertEqual(output['summary']['products_without_cpe'], 2)
+        self.assertEqual(output['summary']['products_without_usable_direct_cpe'], 4)
+        merged, = (c for c in condition_list if c['cpe_raw'] == wildcard)
         self.assertEqual(merged['occurrence_count'], len(merged['sources']))
-        self.assertEqual(output['summary']['pending_products'], {
-            'pending_invalid_cpe': 2, 'pending_cpe_association': 2, 'pending_no_cpe': 0,
-        })
-        invalid, = (c for c in entry['unassigned_conditions'] if c['cpe_raw'] == 'bad')
+        self.assertNotIn('pending_products', output['summary'])
+        self.assertTrue(all(
+            'analysis_status' not in product
+            for entry in output['cves'] for product in entry['products']
+        ))
+        invalid, = (c for c in condition_list if c['cpe_raw'] == 'bad')
         self.assertEqual(invalid['parse_error'], 'unknown CPE binding')
         self.assertEqual(invalid['sources'][0]['json_path'], 'containers.cna.affected[1].cpes[0]')
         self.assertEqual(invalid['product_identity'], {'part': None, 'vendor': 'Original Vendor', 'product': None})
         self.assertEqual(invalid['identity_source'], 'affected')
-        pending = output['without_cpe'][0]['products'][0]
-        self.assertEqual(pending['analysis_status'], 'pending_invalid_cpe')
+        pending = next(pending_products(output))
+        self.assertNotIn('analysis_status', pending)
         self.assertEqual(pending['product_identity'], invalid['product_identity'])
         self.assertEqual(pending['identity_source'], 'affected')
-        malformed, = (c for c in entry['unassigned_conditions'] if c['cpe_raw'] == CHROME)
+        malformed, = (c for c in condition_list if c['cpe_raw'] == CHROME)
         self.assertEqual(malformed['parse_error'], 'expected cpes array')
         self.assertEqual(malformed['parse_status'], 'unparsed')
         self.assertEqual(malformed['product_identity'], dict.fromkeys(('part', 'vendor', 'product')))
-        applicability, = (c for c in entry['unassigned_conditions']
+        applicability, = (c for c in condition_list
                           if c['sources'][0]['cpe_source_type'] == 'cpeApplicability')
         self.assertEqual(applicability['match'], {'criteria': None})
         self.assertEqual(applicability['parse_error'], 'not a string')
@@ -323,10 +343,8 @@ class AnalyzerTests(unittest.TestCase):
         output = analyze_records([cve(1, {'affected': [{'cpes': [
             CHROME.replace('google:chrome', 'Google:Chrome'), CHROME,
         ]}]})])
-        family, = output['with_cpe'][0]['product_families']
-        self.assertEqual(family['product_identity'], {'part': 'a', 'vendor': 'Google', 'product': 'Chrome'})
-        first, second = family['conditions']
-        self.assertNotIn('product_identity', first)
+        first, second = conditions(output)
+        self.assertEqual(first['product_identity'], {'part': 'a', 'vendor': 'Google', 'product': 'Chrome'})
         self.assertEqual(second['product_identity'], {'part': 'a', 'vendor': 'google', 'product': 'chrome'})
         self.assertEqual(output['summary']['product_families'], 1)
 
@@ -336,7 +354,7 @@ class AnalyzerTests(unittest.TestCase):
             {'cpes': [raw], 'vendor': 'Ignored', 'product': 'Ignored'}, {'vendor': None},
         ]})])
         condition, = conditions(output)
-        pending, = output['without_cpe'][0]['products']
+        pending, = pending_products(output)
         self.assertEqual(condition['product_identity'], {'part': '*', 'vendor': '-', 'product': '*'})
         self.assertEqual(condition['identity_source'], 'cpe')
         self.assertEqual(pending['product_identity'], dict.fromkeys(('part', 'vendor', 'product')))
@@ -356,8 +374,8 @@ class AnalyzerTests(unittest.TestCase):
             with csv_path.open(encoding='utf-8-sig', newline='') as file:
                 retained, second, pending = csv.DictReader(file)
         condition, = conditions(stored)
-        family, = stored['with_cpe'][0]['product_families']
-        pending_product, = stored['without_cpe'][0]['products']
+        family, = conditions(stored)
+        pending_product, = pending_products(stored)
         for row, identity_record in ((retained, family), (pending, pending_product)):
             self.assertEqual({key: row[key] for key in ('part', 'vendor', 'product')}, {
                 key: value if value is not None else ''
@@ -378,10 +396,11 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual((pending['version_kind'], pending['version_start'], pending['changes']), ('', '', ''))
         self.assertEqual(json.loads(retained['sources']), condition['sources'])
         self.assertEqual(int(retained['occurrence_count']), condition['occurrence_count'])
-        self.assertEqual(pending['analysis_status'], 'pending_cpe_association')
         self.assertEqual(pending['affected_product'], '待確認')
         self.assertEqual(retained['affected_product'], 'RHEL')
         self.assertEqual((pending['cpe_raw'], pending['cpe_version'], pending['parse_status']), ('', '', ''))
+        self.assertNotIn('analysis_status', retained)
+        self.assertNotIn('analysis_status', pending)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,71 @@
+﻿cve_id,identity_source,part,original_vendor,original_product,normalized_vendor,normalized_product
+CVE-2023-20593,affected,,AMD,Ryzen™ 3000 Series Desktop Processors “Matisse” AM4,amd,ryzentm 3000 series desktop processors “matisse” am4
+CVE-2023-20593,affected,,AMD,AMD Ryzen™ 4000 Series Desktop Processors with Radeon™ Graphics “Renoir” AM4,amd,amd ryzentm 4000 series desktop processors with radeontm graphics “renoir” am4
+CVE-2023-20593,affected,,AMD,3rd Gen AMD Ryzen™ Threadripper™ Processors “Castle Peak” HEDT,amd,3rd gen amd ryzentm threadrippertm processors “castle peak” hedt
+CVE-2023-20593,affected,,AMD,Ryzen™ Threadripper™ PRO Processors “Castle Peak” WS SP3,amd,ryzentm threadrippertm pro processors “castle peak” ws sp3
+CVE-2023-20593,affected,,AMD,Ryzen™ 5000 Series Mobile processors with Radeon™ Graphics “Lucienne”,amd,ryzentm 5000 series mobile processors with radeontm graphics “lucienne”
+CVE-2023-20593,affected,,AMD,Ryzen™ 4000 Series Mobile processors with Radeon™ Graphics “Renoir”,amd,ryzentm 4000 series mobile processors with radeontm graphics “renoir”
+CVE-2023-20593,affected,,AMD,Ryzen™ 7020 Series processors “Mendocino” FT6,amd,ryzentm 7020 series processors “mendocino” ft6
+CVE-2023-20593,affected,,AMD,2nd Gen AMD EPYC™ Processors,amd,2nd gen amd epyctm processors
+CVE-2023-46805,affected,,Ivanti,ICS,ivanti,ics
+CVE-2023-46805,affected,,Ivanti,IPS,ivanti,ips
+CVE-2023-4863,affected,,Google,Chrome,google,chrome
+CVE-2023-4863,affected,,Google,libwebp,google,libwebp
+CVE-2024-0519,cpe,a,google,chrome,google,chrome
+CVE-2024-0519,affected,,Google,Chrome,google,chrome
+CVE-2024-1086,cpe,o,linux,linux_kernel,linux,linux_kernel
+CVE-2024-1086,affected,,Linux,Kernel,linux,linux_kernel
+CVE-2024-21413,cpe,a,microsoft,office,microsoft,office
+CVE-2024-21413,cpe,a,microsoft,office,microsoft,office
+CVE-2024-21413,cpe,a,microsoft,365_apps,microsoft,365_apps
+CVE-2024-21413,cpe,a,microsoft,office_long_term_servicing_channel,microsoft,office_long_term_servicing_channel
+CVE-2024-21413,affected,,Microsoft,Microsoft 365 Apps for Enterprise,microsoft,microsoft 365 apps for enterprise
+CVE-2024-21413,affected,,Microsoft,Microsoft Office 2016,microsoft,microsoft office 2016
+CVE-2024-21413,affected,,Microsoft,Microsoft Office 2019,microsoft,microsoft office 2019
+CVE-2024-21413,affected,,Microsoft,Microsoft Office LTSC 2021,microsoft,microsoft office ltsc 2021
+CVE-2024-3094,cpe,o,redhat,enterprise_linux,redhat,enterprise_linux
+CVE-2024-3094,cpe,o,redhat,enterprise_linux,redhat,enterprise_linux
+CVE-2024-3094,cpe,o,redhat,enterprise_linux,redhat,enterprise_linux
+CVE-2024-3094,cpe,o,redhat,rhel_els,redhat,rhel_els
+CVE-2024-3094,cpe,o,redhat,rhel_els,redhat,rhel_els
+CVE-2024-3094,cpe,a,redhat,jboss_enterprise_application_platform,redhat,jboss_enterprise_application_platform
+CVE-2024-3094,affected,,,,,
+CVE-2024-3400,cpe,o,paloaltonetworks,pan-os,paloaltonetworks,pan-os
+CVE-2024-3400,cpe,o,paloaltonetworks,pan-os,paloaltonetworks,pan-os
+CVE-2024-3400,cpe,o,paloaltonetworks,pan-os,paloaltonetworks,pan-os
+CVE-2024-3400,affected,,Palo Alto Networks,PAN-OS,paloaltonetworks,pan-os
+CVE-2024-3400,affected,,Palo Alto Networks,Cloud NGFW,paloaltonetworks,cloud ngfw
+CVE-2024-3400,affected,,Palo Alto Networks,Prisma Access,paloaltonetworks,prisma access
+CVE-2024-6387,cpe,a,redhat,enterprise_linux,redhat,enterprise_linux
+CVE-2024-6387,cpe,o,redhat,enterprise_linux,redhat,enterprise_linux
+CVE-2024-6387,cpe,o,redhat,enterprise_linux,redhat,enterprise_linux
+CVE-2024-6387,cpe,o,redhat,enterprise_linux,redhat,enterprise_linux
+CVE-2024-6387,cpe,a,redhat,rhel_e4s,redhat,rhel_e4s
+CVE-2024-6387,cpe,o,redhat,rhel_e4s,redhat,rhel_e4s
+CVE-2024-6387,cpe,a,redhat,rhel_eus,redhat,rhel_eus
+CVE-2024-6387,cpe,o,redhat,rhel_eus,redhat,rhel_eus
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,openshift,redhat,openshift
+CVE-2024-6387,cpe,a,redhat,ceph_storage,redhat,ceph_storage
+CVE-2024-6387,cpe,a,redhat,ceph_storage,redhat,ceph_storage
+CVE-2024-6387,cpe,a,redhat,ceph_storage,redhat,ceph_storage
+CVE-2024-6387,cpe,o,redhat,rhel_els,redhat,rhel_els
+CVE-2024-6387,cpe,o,redhat,rhel_els,redhat,rhel_els
+CVE-2024-6387,affected,,,,,
+CVE-2024-6387,affected,,Siemens,Industrial Edge Management OS (IEM-OS),siemens,industrial edge management os (iem-os)
+CVE-2024-6387,affected,,Siemens,SIMATIC S7-1500 CPU 1518-4 PN/DP MFP,siemens,simatic s7-1500 cpu 1518-4 pn/dp mfp
+CVE-2024-6387,affected,,Siemens,SIMATIC S7-1500 CPU 1518-4 PN/DP MFP,siemens,simatic s7-1500 cpu 1518-4 pn/dp mfp
+CVE-2024-6387,affected,,Siemens,SIMATIC S7-1500 CPU 1518F-4 PN/DP MFP,siemens,simatic s7-1500 cpu 1518f-4 pn/dp mfp
+CVE-2024-6387,affected,,Siemens,SIMATIC S7-1500 CPU 1518F-4 PN/DP MFP,siemens,simatic s7-1500 cpu 1518f-4 pn/dp mfp
+CVE-2024-6387,affected,,Siemens,SINAMICS IIoT module,siemens,sinamics iiot module
+CVE-2024-6387,affected,,Siemens,SINEMA Remote Connect Server,siemens,sinema remote connect server
+CVE-2024-6387,affected,,Siemens,SINUMERIK ONE,siemens,sinumerik one
+CVE-2024-6387,affected,,Siemens,SIPLUS S7-1500 CPU 1518-4 PN/DP MFP,siemens,siplus s7-1500 cpu 1518-4 pn/dp mfp
+CVE-2024-7592,cpe,a,python,cpython,python,cpython
+CVE-2024-7592,affected,,Python Software Foundation,CPython,python,cpython
