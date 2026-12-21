@@ -1,11 +1,3 @@
-const statusLabels = {
-    match: "符合漏洞影響條件",
-    suspected: "疑似受影響",
-    not_match: "不符合已知影響條件",
-    unknown: "無法判定"
-};
-
-// 統一建立 DOM 元素，並可選擇設定樣式類別與文字。
 function createElement(tagName, className, text) {
     const element = document.createElement(tagName);
     if (className) {
@@ -17,130 +9,339 @@ function createElement(tagName, className, text) {
     return element;
 }
 
-// 建立含標題及選填說明文字的儀表板區塊。
-function createSection(title, note) {
-    const section = createElement("section", "dashboard-section");
-    const heading = createElement("div", "section-heading");
-    heading.append(createElement("h2", "", title));
-    if (note) {
-        heading.append(createElement("span", "section-note", note));
+function displayText(value) {
+    return typeof value === "string" && value.trim() ? value.trim() : "—";
+}
+
+function isSafeCount(value) {
+    return Number.isSafeInteger(value) && value >= 0;
+}
+
+function isPositiveOid(value) {
+    return Number.isSafeInteger(value) && value > 0;
+}
+
+function isOptionalText(value) {
+    return value === null || typeof value === "string";
+}
+
+function parseSummary(summary) {
+    if (
+        !summary
+        || typeof summary !== "object"
+        || Array.isArray(summary)
+        || !isSafeCount(summary.device_count)
+        || !isSafeCount(summary.software_count)
+        || !isSafeCount(summary.affected_count)
+        || !isSafeCount(summary.affected_device_count)
+    ) {
+        throw new Error("Dashboard 資料格式不正確。");
     }
-    section.append(heading);
+
+    return {
+        device_count: summary.device_count,
+        software_count: summary.software_count,
+        affected_count: summary.affected_count,
+        affected_device_count: summary.affected_device_count,
+    };
+}
+
+function parseAffectedResults(items) {
+    if (!Array.isArray(items)) {
+        throw new Error("Dashboard 資料格式不正確。");
+    }
+
+    return items.map((item) => {
+        if (
+            !item
+            || typeof item !== "object"
+            || Array.isArray(item)
+            || !isPositiveOid(item.device_oid)
+            || !isPositiveOid(item.software_oid)
+            || !isPositiveOid(item.vulnerability_oid)
+            || !isOptionalText(item.device_name)
+            || !isOptionalText(item.software_name)
+            || !isOptionalText(item.version)
+            || !isOptionalText(item.cve_id)
+            || typeof item.status !== "string"
+            || !isOptionalText(item.last_checked_at)
+        ) {
+            throw new Error("Dashboard 資料格式不正確。");
+        }
+
+        return {
+            device_oid: item.device_oid,
+            device_name: displayText(item.device_name),
+            software_oid: item.software_oid,
+            software_name: displayText(item.software_name),
+            version: displayText(item.version),
+            vulnerability_oid: item.vulnerability_oid,
+            cve_id: displayText(item.cve_id),
+            status: item.status,
+            last_checked_at: item.last_checked_at,
+        };
+    });
+}
+
+function parseDevices(items) {
+    if (!Array.isArray(items)) {
+        throw new Error("Dashboard 資料格式不正確。");
+    }
+
+    return items.map((item) => {
+        if (
+            !item
+            || typeof item !== "object"
+            || Array.isArray(item)
+            || !isPositiveOid(item.device_oid)
+            || !isOptionalText(item.device_name)
+            || !isSafeCount(item.software_count)
+            || !isSafeCount(item.affected_count)
+        ) {
+            throw new Error("Dashboard 資料格式不正確。");
+        }
+
+        return {
+            device_oid: item.device_oid,
+            device_name: displayText(item.device_name),
+            software_count: item.software_count,
+            affected_count: item.affected_count,
+        };
+    });
+}
+
+export function parseDashboardData(data) {
+    if (
+        !data
+        || typeof data !== "object"
+        || Array.isArray(data)
+    ) {
+        throw new Error("Dashboard 資料格式不正確。");
+    }
+
+    return {
+        summary: parseSummary(data.summary),
+        affected_results: parseAffectedResults(data.affected_results),
+        devices: parseDevices(data.devices),
+    };
+}
+
+export async function loadDashboardData(
+    apiFetch,
+    recoverInvalidAppToken,
+    isCurrent = () => true,
+) {
+    let response;
+    try {
+        response = await apiFetch("dashboard");
+    } catch {
+        throw new Error("無法連線至 Dashboard 資料服務，請稍後再試。");
+    }
+
+    if (!isCurrent()) {
+        return null;
+    }
+    if (response.status === 401) {
+        const recoveryStarted = await recoverInvalidAppToken();
+        if (!isCurrent()) {
+            return null;
+        }
+        if (recoveryStarted) {
+            throw new Error("登入憑證已失效，正在重新登入...");
+        }
+        throw new Error("登入憑證已失效，請重新登入後再試。");
+    }
+    if (response.status === 403) {
+        throw new Error("目前帳號沒有權限讀取 Dashboard。");
+    }
+    if (response.status === 503) {
+        throw new Error("Dashboard 資料服務暫時無法使用，請稍後再試。");
+    }
+    if (response.status >= 500) {
+        throw new Error("Dashboard 資料服務暫時無法使用，請稍後再試。");
+    }
+    if (!response.ok) {
+        throw new Error("無法載入 Dashboard，請稍後再試。");
+    }
+
+    let data;
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Dashboard 資料格式不正確。");
+    }
+    if (!isCurrent()) {
+        return null;
+    }
+    return parseDashboardData(data);
+}
+
+function createSummaryCard(label, value, unit, warning) {
+    const card = createElement(
+        "article",
+        `dashboard-summary-card${warning ? " dashboard-summary-warning" : ""}`,
+    );
+    card.append(createElement("span", "dashboard-summary-label", label));
+    const valueRow = createElement("div", "dashboard-summary-value-row");
+    valueRow.append(createElement("strong", "dashboard-summary-value", String(value)));
+    valueRow.append(createElement("span", "dashboard-summary-unit", unit));
+    card.append(valueRow);
+    return card;
+}
+
+function createSummary(summary) {
+    const section = createElement("section", "dashboard-section");
+    section.append(createElement("h2", "dashboard-section-title", "安全概況"));
+    const grid = createElement("div", "dashboard-summary-grid");
+    grid.append(
+        createSummaryCard("已登錄設備", summary.device_count, "台", false),
+        createSummaryCard("已安裝軟體", summary.software_count, "項", false),
+        createSummaryCard(
+            "潛在漏洞",
+            summary.affected_count,
+            "筆",
+            summary.affected_count > 0,
+        ),
+        createSummaryCard(
+            "受影響設備",
+            summary.affected_device_count,
+            "台",
+            summary.affected_device_count > 0,
+        ),
+    );
+    section.append(grid);
     return section;
 }
 
-// 依比對狀態建立徽章，並提供無障礙標籤。
-function createStatus(status) {
-    const badge = createElement("span", `status-badge status-${status}`, statusLabels[status] || statusLabels.unknown);
-    badge.setAttribute("aria-label", `比對狀態：${statusLabels[status] || statusLabels.unknown}`);
-    return badge;
-}
-
-// 產生一列資料；標題列與一般資料列使用不同的無障礙角色。
-function createDataRow(cells, values, isHeader = false) {
-    const row = createElement("div", `data-row${isHeader ? " data-row-header" : ""}`);
-    row.setAttribute("role", "row");
-    cells.forEach((label, index) => {
-        const cell = createElement("div", `data-cell${index === 0 && !isHeader ? " data-primary" : ""}`);
-        cell.setAttribute("role", isHeader ? "columnheader" : "cell");
-        if (!isHeader) {
-            cell.dataset.label = label;
-        }
-        const value = values[index];
-        if (value instanceof Node) {
-            cell.append(value);
-        } else {
-            cell.textContent = value;
-        }
-        row.append(cell);
-    });
+function createEmptyRow(text, columns) {
+    const row = createElement("tr", "dashboard-state-row");
+    const cell = createElement("td", "dashboard-empty", text);
+    cell.colSpan = columns;
+    row.append(cell);
     return row;
 }
 
-// 從靜態 JSON 讀取儀表板示範資料。
-async function loadDashboardData() {
-    const response = await fetch("./json/dashboard.json");
-    if (!response.ok) {
-        throw new Error("無法載入 Dashboard 示範資料。");
+function createTableSection(title, ariaLabel, headers, rows, emptyText) {
+    const section = createElement("section", "dashboard-section");
+    section.append(createElement("h2", "dashboard-section-title", title));
+    const scroll = createElement("div", "dashboard-table-scroll");
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", ariaLabel);
+    const table = createElement("table", "dashboard-table");
+    table.setAttribute("aria-label", ariaLabel);
+    const head = createElement("thead");
+    const headerRow = createElement("tr");
+    headers.forEach((header) => headerRow.append(createElement("th", "", header)));
+    head.append(headerRow);
+    const body = createElement("tbody");
+    if (rows.length === 0) {
+        body.append(createEmptyRow(emptyText, headers.length));
+    } else {
+        rows.forEach((rowValues) => {
+            const row = createElement("tr");
+            rowValues.forEach((value) => row.append(createElement("td", "", value)));
+            body.append(row);
+        });
     }
-    return response.json();
+    table.append(head, body);
+    scroll.append(table);
+    section.append(scroll);
+    return section;
 }
 
-// 載入並組裝安全概況、漏洞比對結果及裝置紀錄。
-export async function renderDashboard(container) {
-    container.replaceChildren();
+function createAffectedSection(results) {
+    return createTableSection(
+        "潛在漏洞清單",
+        "潛在漏洞清單",
+        ["設備名稱", "軟體名稱", "安裝版本", "CVE 編號"],
+        results.map((result) => [
+            result.device_name,
+            result.software_name,
+            result.version,
+            result.cve_id,
+        ]),
+        "目前沒有偵測到符合版本影響條件的漏洞",
+    );
+}
+
+function createDevicesSection(devices) {
+    const section = createElement("section", "dashboard-section");
+    section.append(createElement("h2", "dashboard-section-title", "設備概況"));
+    const scroll = createElement("div", "dashboard-table-scroll");
+    scroll.tabIndex = 0;
+    scroll.setAttribute("role", "region");
+    scroll.setAttribute("aria-label", "設備概況");
+    const table = createElement("table", "dashboard-table dashboard-device-table");
+    table.setAttribute("aria-label", "設備概況");
+    const head = createElement("thead");
+    const headerRow = createElement("tr");
+    ["設備名稱", "已安裝軟體", "潛在漏洞"].forEach((header) =>
+        headerRow.append(createElement("th", "", header)),
+    );
+    head.append(headerRow);
+    const body = createElement("tbody");
+    if (devices.length === 0) {
+        body.append(createEmptyRow("尚未新增設備", 3));
+    } else {
+        devices.forEach((device) => {
+            const row = createElement("tr");
+            row.append(createElement("td", "", device.device_name));
+            row.append(createElement("td", "", String(device.software_count)));
+            const affectedCell = createElement(
+                "td",
+                device.affected_count > 0 ? "dashboard-warning-text" : "",
+                String(device.affected_count),
+            );
+            row.append(affectedCell);
+            body.append(row);
+        });
+    }
+    table.append(head, body);
+    scroll.append(table);
+    section.append(scroll);
+    return section;
+}
+
+function createDashboardPage(data) {
+    const page = createElement("div", "dashboard-page");
+    page.append(
+        createSummary(data.summary),
+        createAffectedSection(data.affected_results),
+        createDevicesSection(data.devices),
+    );
+    return page;
+}
+
+function renderState(container, text, className) {
+    const state = createElement("div", `dashboard-state ${className}`, text);
+    state.setAttribute("role", "alert");
+    container.replaceChildren(state);
+}
+
+export async function renderDashboard(
+    container,
+    apiFetch,
+    recoverInvalidAppToken,
+    isCurrent = () => true,
+) {
+    renderState(container, "正在載入 Dashboard...", "dashboard-loading");
+
     try {
-        const data = await loadDashboardData();
-        const stack = createElement("div", "dashboard-stack");
-        const summary = createSection("安全概況", `最近比對：${data.updatedAt}`);
-        const summaryGrid = createElement("div", "summary-grid");
-
-        data.summary.forEach((item) => {
-            const card = createElement("article", "summary-card");
-            const top = createElement("div", "summary-card-top");
-            top.append(createElement("span", "summary-label", item.label));
-            top.append(createElement("span", "summary-icon", item.icon));
-            const value = createElement("div", `summary-value${item.isDate ? " is-date" : ""}`, String(item.value));
-            if (item.unit) {
-                value.append(createElement("span", "summary-unit", item.unit));
-            }
-            card.append(top, value);
-            summaryGrid.append(card);
-        });
-        summary.append(summaryGrid);
-
-        // 顯示最近的漏洞比對資料。
-        const resultSection = createSection("最近漏洞比對結果", "共 4 筆示範紀錄");
-        const resultPanel = createElement("div", "data-panel");
-        const resultList = createElement("div", "data-list");
-        resultList.setAttribute("role", "table");
-        resultList.setAttribute("aria-label", "最近漏洞比對結果示範資料");
-        resultList.append(createDataRow(["軟體名稱", "軟體版本", "CVE 編號", "比對狀態"], ["軟體名稱", "軟體版本", "CVE 編號", "比對狀態"], true));
-        data.recentMatches.forEach((item) => {
-            resultList.append(createDataRow(
-                ["軟體名稱", "軟體版本", "CVE 編號", "比對狀態"],
-                [item.softwareName, item.softwareVersion, item.cveId, createStatus(item.status)]
-            ));
-        });
-        resultPanel.append(resultList);
-        resultSection.append(resultPanel);
-
-        // 顯示裝置清單，並為每筆紀錄標示最近比對狀態。
-        const deviceSection = createSection("最近裝置紀錄", "裝置清單示範資料");
-        const devicePanel = createElement("div", "data-panel");
-        const deviceList = createElement("div", "data-list");
-        deviceList.setAttribute("role", "table");
-        deviceList.setAttribute("aria-label", "最近裝置紀錄示範資料");
-        deviceList.append(createDataRow(["裝置名稱", "最後上傳時間", "最近比對狀態"], ["裝置名稱", "最後上傳時間", "最近比對狀態", ""], true));
-        data.recentDevices.forEach((item) => {
-            const row = createElement("div", "data-row device-row");
-            row.setAttribute("role", "row");
-            const name = createElement("div", "data-cell data-primary", item.deviceName);
-            name.dataset.label = "裝置名稱";
-            name.setAttribute("role", "cell");
-            const uploaded = createElement("div", "data-cell", item.lastUpload);
-            uploaded.dataset.label = "最後上傳時間";
-            uploaded.setAttribute("role", "cell");
-            const statusCell = createElement("div", "data-cell", undefined);
-            statusCell.dataset.label = "最近比對狀態";
-            statusCell.setAttribute("role", "cell");
-            statusCell.append(createStatus(item.status));
-            row.append(name, uploaded, statusCell);
-            deviceList.append(row);
-        });
-        devicePanel.append(deviceList);
-        deviceSection.append(devicePanel);
-
-        const columns = createElement("div", "dashboard-columns");
-        columns.append(resultSection, deviceSection);
-        const notice = createElement("p", "security-note", "本系統主要使用 CISA KEV 已知遭利用漏洞資料進行比對。未發現符合條件的漏洞，不代表裝置完全安全。");
-        stack.append(summary, columns, notice);
-        container.append(stack);
+        const data = await loadDashboardData(
+            apiFetch,
+            recoverInvalidAppToken,
+            isCurrent,
+        );
+        if (!isCurrent() || data === null) {
+            return;
+        }
+        container.replaceChildren(createDashboardPage(data));
     } catch (error) {
-        // 載入失敗時同時顯示頁面提示與記錄錯誤，方便使用者及開發者辨識。
-        const message = createElement("p", "connection-error", error.message);
-        message.setAttribute("role", "alert");
-        container.append(message);
+        if (!isCurrent()) {
+            return;
+        }
+        renderState(container, error.message, "dashboard-error");
         console.error("Dashboard load failed:", error);
     }
 }

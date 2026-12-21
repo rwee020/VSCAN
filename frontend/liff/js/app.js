@@ -2,6 +2,7 @@ import { apiFetch, initializeLiff, recoverInvalidAppToken } from "./liff.js";
 import { initializeSidebar } from "./sidebar.js";
 import { renderDashboard } from "./dashboard.js";
 import { renderSoftware } from "./software.js";
+import { renderResult } from "./result.js";
 import { renderUpload } from "./upload.js";
 
 const pageTitle = document.getElementById("page-title");
@@ -12,14 +13,29 @@ let pageRequestId = 0;
 // 依導覽項目顯示對應頁面；尚未完成的功能先呈現提示訊息。
 async function renderPage(item) {
     const requestId = ++pageRequestId;
-    // Dashboard 使用既有頁面，其餘動態分類目前只顯示開發中提示。
+    // Dashboard 使用獨立 API，其餘動態分類依頁面類型載入。
     pageTitle.textContent = item.id === "dashboard" ? "安全總覽" : item.title;
     if (item.id === "dashboard") {
-        renderDashboard(pageContent);
+        await renderDashboard(
+            pageContent,
+            apiFetch,
+            recoverInvalidAppToken,
+            () => requestId === pageRequestId,
+        );
         return;
     }
     if (item.pageType === "software") {
         await renderSoftware(
+            pageContent,
+            item,
+            apiFetch,
+            recoverInvalidAppToken,
+            () => requestId === pageRequestId,
+        );
+        return;
+    }
+    if (item.pageType === "result") {
+        await renderResult(
             pageContent,
             item,
             apiFetch,

@@ -19,6 +19,7 @@ from backend.app.line_bot import (
 from backend.app.services import (
     device_service,
     pending_upload_service,
+    result_service,
     softwarelog_service,
     software_service,
 )
@@ -96,6 +97,22 @@ def bot(monkeypatch):
         software_service,
         "mark_softwarelog_failed",
         MagicMock(return_value=True),
+    )
+    monkeypatch.setattr(
+        result_service,
+        "sync_results",
+        MagicMock(
+            return_value={
+                "candidate_count": 0,
+                "affected_count": 0,
+                "unaffected_count": 0,
+                "unknown_count": 0,
+                "conflict_count": 0,
+                "upserted_count": 0,
+                "removed_count": 0,
+                "duration_seconds": 0.001,
+            }
+        ),
     )
     line_webhook_guard._seen_webhook_events.clear()
     line_webhook_guard._seen_message_ids.clear()
@@ -400,6 +417,9 @@ def test_existing_device_selection_verifies_and_removes_upload(bot, monkeypatch)
         501,
         line_upload.normalize_inventory.return_value,
     )
+    result_service.sync_results.assert_called_once_with(
+        only_unchecked=True,
+    )
 
 
 def test_normalization_runs_after_softwarelog_commit_and_logs_duration(
@@ -423,6 +443,20 @@ def test_normalization_runs_after_softwarelog_commit_and_logs_duration(
         events.append("software")
         return 77
 
+    def sync_results(*args, **kwargs):
+        events.append("result")
+        assert kwargs == {"only_unchecked": True}
+        return {
+            "candidate_count": 0,
+            "affected_count": 0,
+            "unaffected_count": 0,
+            "unknown_count": 0,
+            "conflict_count": 0,
+            "upserted_count": 0,
+            "removed_count": 0,
+            "duration_seconds": 0.001,
+        }
+
     monkeypatch.setattr(
         softwarelog_service,
         "create_softwarelog",
@@ -439,6 +473,11 @@ def test_normalization_runs_after_softwarelog_commit_and_logs_duration(
         MagicMock(side_effect=process_software_inventory),
     )
     monkeypatch.setattr(
+        result_service,
+        "sync_results",
+        MagicMock(side_effect=sync_results),
+    )
+    monkeypatch.setattr(
         line_upload,
         "time",
         SimpleNamespace(
@@ -451,7 +490,7 @@ def test_normalization_runs_after_softwarelog_commit_and_logs_duration(
 
     run(line_upload.handle_postback(postback("upload_select:message-1:501")))
 
-    assert events == ["softwarelog", "normalize", "software"]
+    assert events == ["softwarelog", "normalize", "software", "result"]
     assert (
         "Software normalization completed | Log ID=701"
         " | Input Count=1 | Output Count=1 | Duration=0.012s"
@@ -500,9 +539,32 @@ def test_software_sync_failure_does_not_report_success(bot):
 
     assert run(pending_upload_service.get_pending_upload(member["id"])) is None
     software_service.process_software_inventory.assert_called_once()
+    result_service.sync_results.assert_not_called()
     text = last_reply_text(api)
     assert "目前無法處理此檔案" in text
     assert "軟體清單處理完成。" not in text
+
+
+def test_result_sync_failure_preserves_software_sync_success(bot, caplog):
+    member, api = bot
+    result_service.sync_results.side_effect = RuntimeError(
+        "secret result diagnostic"
+    )
+    run(line_upload.handle_file_message(file_event()))
+
+    run(line_upload.handle_postback(postback("upload_select:message-1:501")))
+
+    assert run(pending_upload_service.get_pending_upload(member["id"])) is None
+    software_service.process_software_inventory.assert_called_once()
+    result_service.sync_results.assert_called_once_with(
+        only_unchecked=True,
+    )
+    software_service.mark_softwarelog_failed.assert_not_called()
+    assert last_reply_text(api) == (
+        "軟體清單同步成功，但漏洞比對暫時未完成。"
+    )
+    assert "secret result diagnostic" not in caplog.text
+    assert "Result synchronization failed" in caplog.text
 
 
 def test_completed_softwarelog_reply_is_distinct_from_zero_software(bot):

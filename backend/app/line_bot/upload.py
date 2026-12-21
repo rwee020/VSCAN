@@ -17,6 +17,7 @@ from ..inventory.normalizer import normalize_inventory
 from ..services import (
     device_service,
     pending_upload_service,
+    result_service,
     software_json_service,
     softwarelog_service,
     software_service,
@@ -318,15 +319,52 @@ async def handle_postback(event: PostbackEvent):
             device["oid"],
             normalized_records,
         )
-        if software_count is None:
-            reply_text = "此軟體清單已處理完成"
-        else:
-            reply_text = (
-                "軟體清單處理完成。\n"
-                f"設備：{device['name']}\n"
-                f"正規化筆數：{len(normalized_records)} 筆\n"
-                f"軟體數量：{software_count} 筆"
+        try:
+            result_metrics = await run_in_threadpool(
+                result_service.sync_results,
+                only_unchecked=True,
             )
+        except Exception as error:
+            logger.error(
+                "Result synchronization failed | Log ID=%d"
+                " | Device OID=%d | Error=%s\n%s",
+                log_id,
+                device["oid"],
+                type(error).__name__,
+                _safe_traceback(error),
+            )
+            reply_text = "軟體清單同步成功，但漏洞比對暫時未完成。"
+            result_sync_failed = True
+        else:
+            result_sync_failed = False
+            logger.info(
+                "Result synchronization completed | Log ID=%d"
+                " | Device OID=%d | Candidates=%d | Affected=%d"
+                " | Unaffected=%d | Unknown=%d | Conflict=%d"
+                " | Upserted=%d | Removed=%d | Duration=%.3fs",
+                log_id,
+                device["oid"],
+                result_metrics["candidate_count"],
+                result_metrics["affected_count"],
+                result_metrics["unaffected_count"],
+                result_metrics["unknown_count"],
+                result_metrics["conflict_count"],
+                result_metrics["upserted_count"],
+                result_metrics["removed_count"],
+                result_metrics["duration_seconds"],
+            )
+
+        if software_count is None:
+            if not result_sync_failed:
+                reply_text = "此軟體清單已處理完成"
+        else:
+            if not result_sync_failed:
+                reply_text = (
+                    "軟體清單處理完成。\n"
+                    f"設備：{device['name']}\n"
+                    f"正規化筆數：{len(normalized_records)} 筆\n"
+                    f"軟體數量：{software_count} 筆"
+                )
     except client.LineFileDownloadTemporaryError:
         cleanup_action = "release"
         reply_text = "目前無法下載檔案，請稍後重試；若待處理檔案已逾期，請重新上傳。"

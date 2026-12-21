@@ -63,6 +63,7 @@ class TestNormalizer(unittest.TestCase):
             "Ivanti, Inc.": "ivanti",
             "Discord Inc.": "discord",
             "NVIDIA Corporation": "nvidia",
+            "Python Software Foundation": "python",
             "Riot Games, Inc.": "riot games",
             "The Qt Company Ltd": "the qt company",
             "Realtek Semiconductor Corp.": "realtek semiconductor",
@@ -147,10 +148,38 @@ class TestNormalizer(unittest.TestCase):
 
         self.assertEqual(
             make_search_name(
+                "Python 3.14.7",
+                "3.14.7150.0"
+            ),
+            "python"
+        )
+        self.assertEqual(
+            make_search_name(
                 "Python 3.14.7 (64-bit)",
                 "3.14.7150.0"
             ),
-            "python 3 14 7"
+            "python"
+        )
+        self.assertEqual(
+            make_search_name(
+                "Python 3.14.7 Core Interpreter",
+                "3.14.7150.0"
+            ),
+            "python core interpreter"
+        )
+        self.assertEqual(
+            make_search_name(
+                "Python 3.14.7 Documentation",
+                "3.14.7150.0"
+            ),
+            "python documentation"
+        )
+        self.assertEqual(
+            make_search_name(
+                "Python Launcher",
+                "3.14.7150.0"
+            ),
+            "python launcher"
         )
         self.assertEqual(
             make_search_name(
@@ -206,6 +235,49 @@ class TestNormalizer(unittest.TestCase):
 
         self.assertEqual(result["search_name"], "microsoft onenote")
         self.assertEqual(result["language"], "zh-tw")
+
+    def test_chinese_name_aliases(self):
+        cases = {
+            "Microsoft 365 Apps 企業版":
+                "microsoft 365 apps for enterprise",
+            "Microsoft Edge WebView2 執行階段":
+                "microsoft edge webview2 runtime",
+            "NVIDIA 圖形驅動程式":
+                "nvidia graphics driver",
+            "未定義的中文名稱": "未定義的中文名稱",
+        }
+
+        for name, expected in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(normalize_name(name), expected)
+
+        for name, expected in {
+            "Microsoft 365 Apps 企業版 - zh-tw":
+                "microsoft 365 apps for enterprise",
+            "NVIDIA 圖形驅動程式 581.34":
+                "nvidia graphics driver",
+        }.items():
+            with self.subTest(name=name):
+                self.assertEqual(
+                    make_search_name(name, "581.34"),
+                    expected,
+                )
+
+    def test_preserve_original_optional_fields(self):
+        record = {
+            "name": "Example Software",
+            "publisher": "Example Publisher",
+            "version": "1.2.3",
+            "architecture": "x86",
+            "language": "ja-jp",
+        }
+        original = deepcopy(record)
+
+        result = normalize_record(record)
+
+        self.assertEqual(record, original)
+        self.assertEqual(result["architecture"], "x86")
+        self.assertEqual(result["language"], "ja-jp")
 
     def test_normalize_inventory(self):
         raw_json = {

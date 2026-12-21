@@ -35,7 +35,7 @@ def get_co(
                 class_row = cursor.fetchone()
                 if class_row is None:
                     raise HTTPException(status_code=404, detail="Class not found")
-                if class_row[1].strip().casefold() != "software":
+                if class_row[1].strip().casefold() not in {"software", "result"}:
                     raise HTTPException(
                         status_code=400,
                         detail="Class type is not supported",
@@ -78,7 +78,10 @@ def get_co(
                         ON ds.software_oid = co.oid
                     WHERE co.cid = %s
                         AND ds.device_oid = %s
-                    ORDER BY co.oid
+                    ORDER BY
+                        co.oid,
+                        co.entity_data ->> 'cve_id',
+                        co.entity_data ->> 'vulnerability_oid'
                     """,
                     (cid, device_oid),
                 )

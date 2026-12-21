@@ -1,4 +1,4 @@
-function createElement(tagName, className, text) {
+export function createElement(tagName, className, text) {
     const element = document.createElement(tagName);
     if (className) {
         element.className = className;
@@ -9,7 +9,7 @@ function createElement(tagName, className, text) {
     return element;
 }
 
-function displayValue(value) {
+export function displayValue(value) {
     if (typeof value !== "string" || !value.trim()) {
         return "—";
     }

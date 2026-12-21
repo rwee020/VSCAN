@@ -4,7 +4,16 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from .line_bot import client as line_client
-from .routers import co, devices, line_auth, liff, line, subclass, uploads
+from .routers import (
+    co,
+    dashboard,
+    devices,
+    line_auth,
+    liff,
+    line,
+    subclass,
+    uploads,
+)
 from .routers.liff import LIFF_DIR
 
 
@@ -26,6 +35,7 @@ app.include_router(subclass.router)
 app.include_router(devices.router)
 app.include_router(co.router)
 app.include_router(uploads.router)
+app.include_router(dashboard.router)
 
 app.mount("/liff/css", StaticFiles(directory=LIFF_DIR / "css"), name="liff-css")
 app.mount("/liff/js", StaticFiles(directory=LIFF_DIR / "js"), name="liff-js")

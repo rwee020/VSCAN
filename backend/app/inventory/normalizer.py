@@ -31,6 +31,21 @@ _DASH_TRANSLATION = str.maketrans({
 _SEARCH_SEPARATORS = re.compile(r"[\s\-_.:/\\()\[\]{},;]+")
 _PUBLISHER_PUNCTUATION = re.compile(r"[,.，。]+")
 
+_PUBLISHER_ALIASES = {
+    "python software foundation": "python",
+}
+
+_NAME_ALIASES = {
+    "microsoft 365 apps 企業版": "microsoft 365 apps for enterprise",
+    "microsoft edge webview2 執行階段": "microsoft edge webview2 runtime",
+    "nvidia 圖形驅動程式": "nvidia graphics driver",
+}
+
+_PYTHON_VERSION_PREFIX = re.compile(
+    r"^(?P<prefix>python)\s+(?P<version>[0-9]+(?:\.[0-9]+)+)(?=\s|$)",
+    re.IGNORECASE,
+)
+
 
 def _normalize_text(value: str | None) -> str | None:
     """Unicode NFKC + casefold + 空白統一，保留中文與識別性符號。"""
@@ -86,6 +101,35 @@ def remove_version(name: str | None, version: str | None) -> str | None:
     ).strip()
 
     return remaining or name
+
+
+def _remove_python_version_prefix(
+    name: str,
+    version: str | None,
+) -> str:
+    """只移除已由 Registry 版本確認的 Python 版本前綴。"""
+    normalized_version = _normalize_text(version)
+    if not normalized_version:
+        return name
+
+    match = _PYTHON_VERSION_PREFIX.match(name)
+    if match is None:
+        return name
+
+    name_parts = match.group("version").split(".")
+    registry_parts = normalized_version.split(".")
+
+    if len(name_parts) < 2 or len(registry_parts) < len(name_parts):
+        return name
+
+    if name_parts[:-1] != registry_parts[:len(name_parts) - 1]:
+        return name
+
+    if not registry_parts[len(name_parts) - 1].startswith(name_parts[-1]):
+        return name
+
+    return (match.group("prefix") + name[match.end():]).strip()
+
 
 _ARCHITECTURE_PATTERN = re.compile(
     r"(?<!\w)(?:\(\s*(?P<wrapped>x86_64|amd64|arm64|x64|x86|64-bit|32-bit)\s*\)"
@@ -156,7 +200,11 @@ def remove_language(name: str | None) -> tuple[str | None, str | None]:
 
 def normalize_name(name: str | None) -> str | None:
     """保守清理產品名稱，不移除 Add-in、SDK、Runtime、WebView2 等識別詞。"""
-    return _normalize_text(name)
+    text = _normalize_text(name)
+    if text is None:
+        return None
+
+    return _NAME_ALIASES.get(text, text)
 
 
 def make_search_name(name: str | None, version: str | None) -> str | None:
@@ -165,10 +213,12 @@ def make_search_name(name: str | None, version: str | None) -> str | None:
     if text is None:
         return None
 
+    text = _remove_python_version_prefix(text, version)
     text = remove_version(text, version)
 
     text, _ = remove_architecture(text)
     text, _ = remove_language(text)
+    text = _NAME_ALIASES.get(text, text)
 
     text = _SEARCH_SEPARATORS.sub(" ", text)
     return text.strip() or None
@@ -191,15 +241,23 @@ def normalize_publisher(publisher: str | None) -> str | None:
         else:
             break
 
-    return " ".join(words) or None
+    normalized = " ".join(words)
+    return _PUBLISHER_ALIASES.get(normalized, normalized) or None
 
 
 def normalize_record(record: Mapping[str, Any]) -> dict[str, Any]:
     """保留所有 Registry 欄位，新增正規化結果，不改動原始物件。"""
     text = normalize_name(record.get("name"))
 
-    text, architecture = remove_architecture(text)
+    text, derived_architecture = remove_architecture(text)
     _, language = remove_language(text)
+
+    architecture = (
+        record["architecture"]
+        if "architecture" in record
+        else derived_architecture
+    )
+    language = record["language"] if "language" in record else language
 
     result = {
         **record,

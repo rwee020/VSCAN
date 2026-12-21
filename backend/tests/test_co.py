@@ -134,12 +134,141 @@ def test_member_can_query_software_for_owned_device(api):
     assert "AND device_object.object_type = 'device'" in device_query
     assert "lower(btrim(parent.name))" not in device_query
     assert "JOIN public.vd_device_software" in query_cursor.queries[4][0]
-    assert "ORDER BY co.oid" in query_cursor.queries[4][0]
+    co_query = " ".join(query_cursor.queries[4][0].split())
+    assert (
+        "ORDER BY co.oid, co.entity_data ->> 'cve_id', "
+        "co.entity_data ->> 'vulnerability_oid'"
+    ) in co_query
 
 
 def test_empty_device_software_returns_empty_array(api):
     app, _, query_cursor = api
     query_cursor.rows[-1] = []
+
+    response = request(app, "/api/co/7", auth.create_app_token(42))
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_member_can_query_result_for_owned_device(api):
+    app, _, query_cursor = api
+    query_cursor.one_rows = [
+        (7, "rEsUlT"),
+        (True,),
+        (1,),
+    ]
+    query_cursor.rows = [
+        [(6, 20)],
+        [
+            (
+                7,
+                "Result",
+                20,
+                "Discord",
+                "software",
+                {
+                    "publisher": "Discord Inc.",
+                    "version": "1.0.9268",
+                    "vulnerability_oid": 101,
+                    "cve_id": "CVE-2025-0001",
+                    "status": "affected",
+                    "since_at": "2025-01-01T00:00:00Z",
+                    "last_checked_at": "2025-01-02T00:00:00Z",
+                },
+            ),
+            (
+                7,
+                "Result",
+                20,
+                "Discord",
+                "software",
+                {
+                    "publisher": "Discord Inc.",
+                    "version": "1.0.9268",
+                    "vulnerability_oid": 102,
+                    "cve_id": "CVE-2025-0002",
+                    "status": "unaffected",
+                    "since_at": "2025-01-03T00:00:00Z",
+                    "last_checked_at": "2025-01-04T00:00:00Z",
+                },
+            ),
+            (
+                7,
+                "Result",
+                20,
+                "Discord",
+                "software",
+                {
+                    "publisher": "Discord Inc.",
+                    "version": "1.0.9268",
+                    "vulnerability_oid": 103,
+                    "cve_id": "CVE-2025-0003",
+                    "status": "unknown",
+                    "since_at": "2025-01-05T00:00:00Z",
+                    "last_checked_at": "2025-01-06T00:00:00Z",
+                },
+            ),
+            (
+                7,
+                "Result",
+                20,
+                "Discord",
+                "software",
+                {
+                    "publisher": "Discord Inc.",
+                    "version": "1.0.9268",
+                    "vulnerability_oid": 104,
+                    "cve_id": "CVE-2025-0004",
+                    "status": "conflict",
+                    "since_at": "2025-01-07T00:00:00Z",
+                    "last_checked_at": "2025-01-08T00:00:00Z",
+                },
+            ),
+        ],
+    ]
+
+    response = request(app, "/api/co/7", auth.create_app_token(42))
+
+    assert response.status_code == 200
+    result_rows = response.json()
+    assert len(result_rows) == 4
+    assert [row["oid"] for row in result_rows] == [20, 20, 20, 20]
+    assert [row["entity_data"]["cve_id"] for row in result_rows] == [
+        "CVE-2025-0001",
+        "CVE-2025-0002",
+        "CVE-2025-0003",
+        "CVE-2025-0004",
+    ]
+    assert [row["entity_data"]["status"] for row in result_rows] == [
+        "affected",
+        "unaffected",
+        "unknown",
+        "conflict",
+    ]
+    assert result_rows[0]["entity_data"] == {
+        "publisher": "Discord Inc.",
+        "version": "1.0.9268",
+        "vulnerability_oid": 101,
+        "cve_id": "CVE-2025-0001",
+        "status": "affected",
+        "since_at": "2025-01-01T00:00:00Z",
+        "last_checked_at": "2025-01-02T00:00:00Z",
+    }
+    assert query_cursor.queries[4][1] == (7, 20)
+
+
+def test_empty_result_returns_empty_array(api):
+    app, _, query_cursor = api
+    query_cursor.one_rows = [
+        (7, "Result"),
+        (True,),
+        (1,),
+    ]
+    query_cursor.rows = [
+        [(6, 20)],
+        [],
+    ]
 
     response = request(app, "/api/co/7", auth.create_app_token(42))
 
@@ -177,9 +306,9 @@ def test_member_cannot_query_other_member_software_class(api):
     assert len(query_cursor.queries) == 2
 
 
-def test_result_class_is_not_supported(api):
+def test_unsupported_class_returns_bad_request(api):
     app, _, query_cursor = api
-    query_cursor.one_rows = [(7, "Result")]
+    query_cursor.one_rows = [(7, "Unsupported")]
 
     response = request(app, "/api/co/7", auth.create_app_token(42))
 
