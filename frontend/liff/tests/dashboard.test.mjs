@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const dashboard = await import(new URL("./dashboard.js", import.meta.url));
+const dashboard = await import(new URL("../js/dashboard.js", import.meta.url));
 
 const parsed = dashboard.parseDashboardData({
     summary: {

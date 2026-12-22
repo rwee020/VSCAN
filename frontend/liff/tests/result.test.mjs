@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const result = await import(new URL("./result.js", import.meta.url));
+const result = await import(new URL("../js/result.js", import.meta.url));
 
 const rows = result.parseResultItems([
     {
